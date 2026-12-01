@@ -1,7 +1,7 @@
 # Directory Enrichment — Latest
 
-Date: 2026-11-30
-Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/46436981504
+Date: 2026-12-01
+Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/46587056083
 
 | Metric | Value |
 | --- | ---: |
