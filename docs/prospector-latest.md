@@ -1,12 +1,12 @@
 # Prospector Latest
 
-Date: 2026-12-01
-Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/46556949416
+Date: 2026-12-02
+Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/46793333291
 
 | Metric | Value |
 | --- | ---: |
-| Candidates considered | 2 |
-| Auto-added this run | 0 |
+| Candidates considered | 6 |
+| Auto-added this run | 4 |
 | Backlog remaining (drains next runs) | 0 |
 | Review-only (untrusted source) | 2 |
 | Rejected for quality | 0 |
@@ -23,7 +23,10 @@ Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/46556949
 
 ## Auto-added companies
 
-- (none this run)
+- TRM Labs
+- Forward Push Law Firm Marketing
+- C4Media Inc.
+- Anovia
 
 ## Durable candidate queue (SP-06, non-publishing)
 
