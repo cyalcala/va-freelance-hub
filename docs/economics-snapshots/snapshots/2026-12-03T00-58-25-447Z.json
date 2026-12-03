@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "metricVersion": "SP-02",
+  "generatedAt": "2026-12-03T00:58:25.447Z",
+  "runId": "47007576326",
+  "window": {
+    "asOf": "2026-12-03T00:58:15.431Z",
+    "cut7Unix": 1795654695,
+    "cut14Unix": 1795049895,
+    "cut30Unix": 1793667495,
+    "timezone": "UTC"
+  },
+  "status": "measured",
+  "metrics": {
+    "qualifiedActive": 2423,
+    "qualifiedNew7d": 627,
+    "qualifiedPerDay7d": 89.57142857142857,
+    "qualifiedNew30d": 1679,
+    "qualifiedPerDay30d": 55.96666666666667,
+    "allActive": 2423,
+    "identityCoverage": {
+      "total": 11699,
+      "withSourceId": 11699,
+      "share": 1
+    },
+    "concentration30d": {
+      "topFamily": "we-work-remotely",
+      "topShare": 0.7403216200119118,
+      "top3Share": 0.8808814770696843,
+      "topWarn": true,
+      "top3Warn": true
+    },
+    "largestUnclear7d": [
+      {
+        "sourceId": "real-work-from-anywhere",
+        "unclear": 1
+      }
+    ]
+  },
+  "reconciliation": {
+    "ok": true,
+    "nonZeroDeltas": []
+  },
+  "limitations": [
+    "First-stored proxy: not verified remote-only first publication.",
+    "Current-active filtering has survivorship bias.",
+    "scraped_at is the storage instant; canonical first-publication history is not reconstructed.",
+    "UTC windows; the product-target Manila-day reconciliation remains a separate contract.",
+    "largestUnclear7d cohorts are investigation inputs; unclear rows are not counted as salvageable."
+  ],
+  "prior": {
+    "snapshotKey": "2026-12-01T19-49-12-351Z",
+    "generatedAt": "2026-12-01T19:49:12.351Z",
+    "qualifiedNew7d": 581,
+    "qualifiedPerDay7d": 83
+  }
+}
