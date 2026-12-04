@@ -2164,13 +2164,13 @@ def lifecycle.may_collect
     else ok false
 
 /-- [vfh_math_core::polling::DEFAULT_HOST_COOLDOWN_MS]
-    Source: 'src/polling.rs', lines 16:0-16:53
+    Source: 'src/polling.rs', lines 22:0-22:53
     Visibility: public -/
 @[global_simps, irreducible]
 def polling.DEFAULT_HOST_COOLDOWN_MS : Std.U64 := 86400000#u64
 
 /-- [vfh_math_core::polling::retry_after_seconds_instant]:
-    Source: 'src/polling.rs', lines 18:0-26:1
+    Source: 'src/polling.rs', lines 24:0-32:1
     Visibility: public -/
 def polling.retry_after_seconds_instant
   (received_ms : Std.U64) (seconds : Std.U64) : Result (Option Std.U64) := do
@@ -2186,7 +2186,7 @@ def polling.retry_after_seconds_instant
          ok (some i3)
 
 /-- [vfh_math_core::polling::next_eligible_ms]:
-    Source: 'src/polling.rs', lines 30:0-44:1
+    Source: 'src/polling.rs', lines 36:0-50:1
     Visibility: public -/
 def polling.next_eligible_ms
   (limited_ms : Std.U64) (retry_at_ms : Option Std.U64) :
@@ -2205,8 +2205,34 @@ def polling.next_eligible_ms
       else let i ← limited_ms + polling.DEFAULT_HOST_COOLDOWN_MS
            ok (some i)
 
+/-- [vfh_math_core::polling::host_hold_ms]:
+    Source: 'src/polling.rs', lines 56:0-79:1
+    Visibility: public -/
+def polling.host_hold_ms
+  (limited_ms : Std.U64) (retry_at_ms : Option Std.U64)
+  (cadence_min_ms : Std.U64) :
+  Result (Option Std.U64)
+  := do
+  if limited_ms > calendar.MAX_ISO_MS
+  then ok none
+  else
+    let hold ←
+      if cadence_min_ms > polling.DEFAULT_HOST_COOLDOWN_MS
+      then ok cadence_min_ms
+      else ok polling.DEFAULT_HOST_COOLDOWN_MS
+    let i ← calendar.MAX_ISO_MS - limited_ms
+    if hold > i
+    then ok none
+    else
+      let base ← limited_ms + hold
+      match retry_at_ms with
+      | none => ok (some base)
+      | some t => if t > base
+                  then ok retry_at_ms
+                  else ok (some base)
+
 /-- [vfh_math_core::polling::poll_interval_ms]:
-    Source: 'src/polling.rs', lines 48:0-58:1
+    Source: 'src/polling.rs', lines 83:0-93:1
     Visibility: public -/
 def polling.poll_interval_ms
   (min_ms : Std.U64) (max_ms : Std.U64) (consecutive_empty : Std.U32) :

@@ -18,7 +18,7 @@ use crate::coverage::{marginal_coverage, prefers_by_marginal_per_cost};
 use crate::freshness::{classify_posting_age, is_prunable, retention_cutoff_ms, Freshness};
 use crate::health::{classify_attempt, decide_failover, is_failure, AttemptOutcome, FailoverAction};
 use crate::lifecycle::{is_valid_operational_transition, may_collect, ComplianceState, OperationalState};
-use crate::polling::{next_eligible_ms, poll_interval_ms, retry_after_seconds_instant};
+use crate::polling::{host_hold_ms, next_eligible_ms, poll_interval_ms, retry_after_seconds_instant, DEFAULT_HOST_COOLDOWN_MS};
 use crate::qualification::{decide_publish_action, math_cleared, wilson_lower_at_least, JevChoice, PublishAction};
 use crate::queue::{bounded_admission, next_queue_depth};
 
@@ -198,6 +198,14 @@ fn k04_backoff_and_cadence_envelope() {
     let retry: Option<u64> = if kani::any() { Some(kani::any()) } else { None };
     if let Some(n) = next_eligible_ms(lim, retry) {
         assert!(n > lim);
+    }
+    let cad: u64 = kani::any();
+    if let Some(h) = host_hold_ms(lim, retry, cad) {
+        // Authoritative hold: daily floor, cadence floor and Retry-After all respected,
+        // and it never releases a host earlier than the proved next_eligible rule.
+        assert!(h >= lim + DEFAULT_HOST_COOLDOWN_MS && h - lim >= cad);
+        if let Some(t) = retry { assert!(h >= t); }
+        if let Some(n) = next_eligible_ms(lim, retry) { assert!(h >= n); }
     }
     let min: u64 = small16();
     let max: u64 = small16();

@@ -224,6 +224,26 @@ function canonicalInstant(value: string): boolean {
   return Number.isFinite(parsed) && new Date(parsed).toISOString() === value;
 }
 
+/**
+ * Durable hold after a RATE_LIMITED probe at `limitedAt`. The daily default
+ * cadence is the floor; a source's stricter minimum or a later server
+ * Retry-After can only extend it, never shorten it.
+ */
+export function computeShadowHostHold(
+  limitedAt: string,
+  retryAfterHeader: string | null | undefined,
+  cadenceMinMinutes: number | null | undefined,
+): { nextEligibleAt: string; reason: "retry_after" | "default_cadence" } {
+  const cadenceMinutes = Math.max(DEFAULT_MIN_REDISPATCH_MINUTES, cadenceMinMinutes ?? 0);
+  const defaultAt = new Date(Date.parse(limitedAt) + cadenceMinutes * 60_000).toISOString();
+  const retryAfter = retryAfterInstant(retryAfterHeader, limitedAt);
+  const useRetryAfter = retryAfter !== null && retryAfter > defaultAt;
+  return {
+    nextEligibleAt: useRetryAfter ? retryAfter : defaultAt,
+    reason: useRetryAfter ? "retry_after" : "default_cadence",
+  };
+}
+
 const OUTCOMES = new Set<DoctorOutcome>([
   "HEALTHY_WITH_RESULTS", "HEALTHY_EMPTY", "DEGRADED_ANOMALOUS", "SCHEMA_BROKEN",
   "RATE_LIMITED", "UNREACHABLE", "POLICY_BLOCKED", "INTERNAL_PIPELINE_FAILURE", "UNKNOWN",
@@ -586,12 +606,8 @@ export async function dispatchShadowObservations(deps: ShadowDispatchDeps): Prom
       const limitedAt = result.rateLimit?.receivedAt ?? binding.completedAt;
       // Reuse the accepted daily default. A source's stricter minimum and a
       // later server Retry-After can only extend this hold, never shorten it.
-      const cadenceMinutes = Math.max(DEFAULT_MIN_REDISPATCH_MINUTES, provider.cadenceMinMinutes ?? 0);
-      const defaultAt = new Date(Date.parse(limitedAt) + cadenceMinutes * 60_000).toISOString();
-      const retryAfter = retryAfterInstant(result.rateLimit?.retryAfter, limitedAt);
       const backoff: ShadowHostBackoff = { host: currentHost, sourceId: row.sourceId, limitedAt,
-        nextEligibleAt: retryAfter && retryAfter > defaultAt ? retryAfter : defaultAt,
-        reason: retryAfter && retryAfter > defaultAt ? "retry_after" : "default_cadence" };
+        ...computeShadowHostHold(limitedAt, result.rateLimit?.retryAfter, provider.cadenceMinMinutes) };
       // Persist before observation: if its revision guard rejects, a real 429
       // must still shield the host. A failed hold write stops further probes.
       if (deps.persistHostBackoff) {
