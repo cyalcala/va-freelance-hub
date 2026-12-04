@@ -30,7 +30,13 @@ import {
 } from "./source-ranker";
 
 const NOW = new Date("2026-10-04T02:00:00.000Z");
-const FUTURE = "2026-12-01T00:00:00.000Z";
+// Must remain after both NOW and the wall clock: the SSAE-03 ranker
+// (`selectProcessingMode`) still compares policy_expiry / lease_expiry to
+// `new Date()`, while decideProcessingMode uses the supplied `now`. The
+// previous 2026-12-01 fixture expired on that date and the agreement test
+// started comparing REUSE (SSAE-07, supplied clock) with BOUNDED_REPLAY
+// (ranker, wall clock). This is fixture rot, not F-W2-1 (digest changes).
+const FUTURE = "2099-01-01T00:00:00.000Z";
 const PAST = "2026-09-01T00:00:00.000Z";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────

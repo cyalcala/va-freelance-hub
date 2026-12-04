@@ -19,7 +19,11 @@ const inspectBody = (overrides: Record<string, unknown> = {}) => ({
 const candidate = { lakeCandidateId: 1, lakeFingerprint: computeFingerprint("", "Virtual Assistant", "https://boards.greenhouse.io/test/jobs/1"),
   title: "Virtual Assistant", company: null, sourceUrl: "https://boards.greenhouse.io/test/jobs/1",
   applicationUrl: "https://boards.greenhouse.io/test/jobs/1", sourcePlatform: "Greenhouse/test",
-  locationType: "unknown", locationRaw: "Philippines", postedAt: "2026-10-01T00:00:00.000Z",
+  locationType: "unknown", locationRaw: "Philippines",
+  // Native geo inspection is attached only while posting freshness is WITHIN_WINDOW
+  // (30 days). A fixed 2026-10-01 date went stale on 2026-10-31 and dropped the
+  // field; keep this one day behind the evaluation clock.
+  postedAt: new Date(Date.now() - 86_400_000).toISOString(),
   evidenceText: "Location: Philippines" };
 
 function privateFixture() {
