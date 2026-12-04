@@ -386,6 +386,7 @@ export {
   sanitizeApplyUrl,
   sanitizeApplyUrlForSource,
   sanitizeSourceUrl,
+  MAX_URL_INPUT_LENGTH,
 } from "./urls";
 export { toContentHash } from "./contentHash";
 export { decodeHtmlEntities, safeFromCodePoint, xmlNodeText, xmlTextList, fixMojibake } from "./text";

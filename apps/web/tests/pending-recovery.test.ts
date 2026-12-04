@@ -15,6 +15,7 @@ import { SQLiteSyncDialect } from "drizzle-orm/sqlite-core";
 // This guards that only the safe scopes publish, and that the write is fail-soft.
 
 const OBSERVED = "2026-08-20T02:00:00.000Z";
+const FRESH = { postedAt: OBSERVED, sourceUrl: "https://example.test/p/3", applicationUrl: null, locationType: "remote" };
 
 function fakeDb(changes: number, fail = false) {
   const captured: { set?: any; whereCalled?: boolean } = {};
@@ -77,8 +78,8 @@ describe("recoverGateEligiblePending", () => {
 
   test("with a publication db, publishes attributed pending rows and holds missing source identities", async () => {
     const rows = [
-      { id: 3, sourceId: "we-work-remotely" },
-      { id: 4, sourceId: null },
+      { id: 3, sourceId: "we-work-remotely", ...FRESH },
+      { id: 4, sourceId: null, ...FRESH },
     ];
     const captured: { set?: any; selected: boolean; updates: number; whereClauses: any[] } = { selected: false, updates: 0, whereClauses: [] };
     const db: any = {
@@ -169,5 +170,24 @@ describe("recoverGateEligiblePending", () => {
     const n = await recoverGateEligiblePending(db, OBSERVED, publicationDb);
     expect(n).toBe(0);
     expect(captured.updates).toBe(0);
+  });
+  test("with a publication db, a stale pending row stays hidden instead of an UNKNOWN outcome (Hunter 47260175693)", async () => {
+    const captured = { updates: 0 };
+    const db: any = {
+      select() {
+        const builder: any = { from: () => builder, where: () => Promise.resolve([
+          { id: 9, sourceId: "we-work-remotely", ...FRESH, postedAt: "2026-06-01T00:00:00.000Z" },
+          { id: 10, sourceId: "we-work-remotely", ...FRESH, sourceUrl: null },
+        ]) };
+        return builder;
+      },
+      update() {
+        return { set: () => ({ where: () => { captured.updates += 1; return { returning: async () => [{ id: 9 }] }; } }) };
+      },
+    };
+    const publicationDb = new FakePublicationDatabase();
+    await expect(recoverGateEligiblePending(db, OBSERVED, publicationDb)).resolves.toBe(0);
+    expect(captured.updates).toBe(0);
+    expect(publicationDb.runs).toHaveLength(0);
   });
 });

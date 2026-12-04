@@ -5,8 +5,9 @@ import { getDb, opportunities } from "@va-hub/db";
 import { SQLiteSyncDialect } from "drizzle-orm/sqlite-core";
 
 const OBSERVED = "2026-09-06T12:00:00.000Z";
+const FRESH = { postedAt: OBSERVED, applicationUrl: null, locationType: "remote" };
 
-function fakeDb(rows: Array<{ id: number; sourceId: string | null; sourceUrl: string }>, changes = rows.length, fail = false) {
+function fakeDb(rows: Array<{ id: number; sourceId: string | null; sourceUrl: string; [field: string]: unknown }>, changes = rows.length, fail = false) {
   const captured: { sets: any[]; selected: boolean; whereClauses: any[] } = { sets: [], selected: false, whereClauses: [] };
   // Use the production Drizzle builder for query introspection; only actual
   // execution is replaced. Empty toSQL probes must not fabricate writes.
@@ -65,8 +66,8 @@ describe("reactivateFeedConfirmedJobs", () => {
 
   test("with a publication db, reactivates attributed rows and holds missing source identities", async () => {
     const { db, captured } = fakeDb(
-      [{ id: 11, sourceId: "we-work-remotely", sourceUrl: "https://example.com/a" },
-        { id: 12, sourceId: null, sourceUrl: "https://example.com/b" }],
+      [{ id: 11, sourceId: "we-work-remotely", sourceUrl: "https://example.com/a", ...FRESH },
+        { id: 12, sourceId: null, sourceUrl: "https://example.com/b", ...FRESH }],
       1,
     );
     const publicationDb = new FakePublicationDatabase({ ownership: [{ ownedCount: 1,
@@ -141,6 +142,31 @@ describe("reactivateFeedConfirmedJobs", () => {
     expect(updateQuery.sql).toContain('"ph_eligibility" in (?, ?)');
     expect(updateQuery.params).toContain("eligible_verified");
     expect(updateQuery.params).toContain("eligible_likely");
+  });
+  test("with a publication db, stale or URL-less rows are never written, so no UNKNOWN outcome (Hunter 47260175693)", async () => {
+    const { db, captured } = fakeDb([
+      { id: 21, sourceId: "we-work-remotely", sourceUrl: "https://example.com/s", postedAt: "2026-07-01T00:00:00.000Z", applicationUrl: null, locationType: "remote" },
+      { id: 22, sourceId: "we-work-remotely", sourceUrl: "not-a-url", ...FRESH },
+    ]);
+    const publicationDb = new FakePublicationDatabase();
+    const n = await reactivateFeedConfirmedJobs(db, ["https://example.com/s", "not-a-url"], OBSERVED, publicationDb);
+    expect(n).toBe(0);
+    expect(captured.sets).toHaveLength(0);
+    expect(publicationDb.runs).toHaveLength(0);
+  });
+
+  test("with a publication db, only the gateway-eligible row of a mixed batch is proposed", async () => {
+    const { db, captured } = fakeDb([
+      { id: 31, sourceId: "we-work-remotely", sourceUrl: "https://example.com/fresh", ...FRESH },
+      { id: 32, sourceId: "we-work-remotely", sourceUrl: "https://example.com/stale", postedAt: "2026-07-01T00:00:00.000Z", applicationUrl: null, locationType: "remote" },
+    ]);
+    const publicationDb = new FakePublicationDatabase({ ownership: [{ ownedCount: 1,
+      postingRows: JSON.stringify([{ id: 31, postedAt: OBSERVED, sourceUrl: "https://example.com/fresh", applicationUrl: null, locationType: "remote" }]) }] });
+    const n = await reactivateFeedConfirmedJobs(db, ["https://example.com/fresh", "https://example.com/stale"], OBSERVED, publicationDb);
+    expect(n).toBe(1);
+    const params = new SQLiteSyncDialect().sqlToQuery(captured.whereClauses.at(-1)).params;
+    expect(params).toContain(31);
+    expect(params).not.toContain(32);
   });
 });
 

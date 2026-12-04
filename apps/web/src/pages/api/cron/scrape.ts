@@ -16,6 +16,7 @@ import { isFeedRecoverableInactiveReason, RECOVERABLE_INACTIVE_REASONS } from "@
 import { runLockOutcome } from "@/lib/run-lock";
 import { selectWorkableRotation } from "@/lib/workable-rotation";
 import { d1Changes } from "@/lib/d1-result";
+import { isPublicationOwnershipCandidate } from "@/lib/publication-candidate";
 import { normalizePersistedOpportunityIds, publicationDbFromEnv, publishGroupedActivations, publishGroupedInserts, PublicationOutcomeUnknownError } from "@/lib/publish-opportunities";
 import { applyNetNewConcentration } from "@/lib/net-new-concentration";
 import { parseMath08ConcentrationMode } from "@va-hub/scraper/math08-concentration";
@@ -640,10 +641,17 @@ export async function recoverGateEligiblePending(
     lastSeenInFeedAt: observedAt,
   };
   try {
-    const pending = await db
-      .select({ id: opportunities.id, sourceId: opportunities.sourceId })
+    const selectedPending = await db
+      .select({ id: opportunities.id, sourceId: opportunities.sourceId, postedAt: opportunities.postedAt,
+        sourceUrl: opportunities.sourceUrl, applicationUrl: opportunities.applicationUrl, locationType: opportunities.locationType })
       .from(opportunities)
       .where(GATE_ELIGIBLE_PENDING());
+    // Through the gateway, a row its post-write ownership read would reject
+    // (stale, future, no outbound URL) must stay hidden, not be written and
+    // then reported as an UNKNOWN publication outcome.
+    const pending = publicationDb
+      ? selectedPending.filter(row => isPublicationOwnershipCandidate(row, observedAt))
+      : selectedPending;
     if (pending.length === 0) return 0;
     const persistIds = async (ids: number[], patch: typeof publishSet, sourceId: string | null) => {
       const returnedIds: number[] = [];
@@ -714,10 +722,12 @@ export async function reactivateFeedConfirmedJobs(
     const rows: Array<{ id: number; sourceId: string | null; sourceUrl: string }> = [];
     for (const batch of chunkArray(urls, BATCH_SIZE)) {
       const found = await db
-        .select({ id: opportunities.id, sourceId: opportunities.sourceId, sourceUrl: opportunities.sourceUrl })
+        .select({ id: opportunities.id, sourceId: opportunities.sourceId, sourceUrl: opportunities.sourceUrl,
+          postedAt: opportunities.postedAt, applicationUrl: opportunities.applicationUrl, locationType: opportunities.locationType })
         .from(opportunities)
         .where(recoverableWhere(batch));
-      rows.push(...found);
+      // Same gateway-ownership pre-filter as gate recovery (Hunter UNKNOWN fix).
+      rows.push(...(publicationDb ? found.filter(row => isPublicationOwnershipCandidate(row, observedAt)) : found));
     }
     if (rows.length === 0) return 0;
     const selectedUrls = new Map(rows.map(row => [row.id, row.sourceUrl]));
