@@ -21,6 +21,7 @@ import { publicationRetryKey, snapshotPublicationUpdate } from "@/lib/publicatio
 import { noExplicitNonRemoteWorkplace } from "@/lib/publication-remote";
 import { D1_MAX_BOUND_PARAMETERS, assessPostingFreshness, hasExplicitNonRemoteLocationType, publishPublicExposure, publicationTickKey, resolvePublicationOutboundUrl } from "@va-hub/scraper";
 import { createRobotsStore } from "@/lib/robots-store";
+import { nextEligibleMs, parseMath04BackoffMode, type Math04BackoffMode } from "@va-hub/scraper/math04-polling";
 import {
   buildIngestDiagRow,
   buildIngestDiagUpdate,
@@ -1684,6 +1685,14 @@ export interface CadenceGroupPlan {
   deferred: Map<string, string>;
   /** sourceId -> extra delay minutes added to the member's own interval guard. */
   backoffMinutes: Map<string, number>;
+  /** MATH-04 shadow comparison; always empty unless math04Mode is "shadow". */
+  math04Shadow: Array<{
+    sourceId: string;
+    consecutive429s: number;
+    currentNextAllowedAt: string | null;
+    math04NextEligibleAt: string | null;
+    agree: boolean;
+  }>;
 }
 
 /**
@@ -1698,9 +1707,12 @@ export function planCadenceGroupTurns(args: {
   states: ReadonlyMap<string, Pick<SourceFetchState, "lastAttemptAt">>;
   attemptErrorsBySourceId: ReadonlyMap<string, ReadonlyArray<string | null>>;
   observedAt: string;
+  math04Mode?: Math04BackoffMode;
 }): CadenceGroupPlan {
   const deferred = new Map<string, string>();
   const backoffMinutes = new Map<string, number>();
+  const math04Mode = args.math04Mode ?? "off";
+  const math04Shadow: CadenceGroupPlan["math04Shadow"] = [];
 
   const groups = new Map<string, Array<{ source: Source; index: number }>>();
   args.sources.forEach((source, index) => {
@@ -1717,6 +1729,22 @@ export function planCadenceGroupTurns(args: {
       const consecutive429s = countConsecutiveRateLimitErrors(args.attemptErrorsBySourceId.get(source.id));
       const backoff = rateLimitBackoffMinutes(consecutive429s);
       if (backoff > 0) backoffMinutes.set(source.id, backoff);
+      if (math04Mode === "shadow" && consecutive429s > 0 && state?.lastAttemptAt) {
+        const lastAttemptMs = Date.parse(state.lastAttemptAt);
+        if (Number.isFinite(lastAttemptMs)) {
+          const currentNextAllowedMs =
+            lastAttemptMs + ((source.minFetchIntervalMinutes ?? 0) + backoff) * 60_000;
+          const math04NextEligibleMs = nextEligibleMs(lastAttemptMs, null);
+          math04Shadow.push({
+            sourceId: source.id,
+            consecutive429s,
+            currentNextAllowedAt: new Date(currentNextAllowedMs).toISOString(),
+            math04NextEligibleAt:
+              math04NextEligibleMs === null ? null : new Date(math04NextEligibleMs).toISOString(),
+            agree: math04NextEligibleMs !== null && currentNextAllowedMs === math04NextEligibleMs,
+          });
+        }
+      }
       if (sourceCadenceSkipReason(source, state, args.observedAt, backoff)) continue;
 
       const parsed = state?.lastAttemptAt ? Date.parse(state.lastAttemptAt) : NaN;
@@ -1740,7 +1768,7 @@ export function planCadenceGroupTurns(args: {
     }
   }
 
-  return { deferred, backoffMinutes };
+  return { deferred, backoffMinutes, math04Shadow };
 }
 
 /**
@@ -2231,7 +2259,11 @@ export function createScrapeHandler(dependencies: { getDb?: typeof getDb } = {})
       states: sourceFetchStates,
       attemptErrorsBySourceId,
       observedAt,
+      math04Mode: parseMath04BackoffMode(env?.MATH04_BACKOFF_MODE),
     });
+    if (cadencePlan.math04Shadow.length > 0) {
+      console.log("[math04-shadow]", JSON.stringify(cadencePlan.math04Shadow));
+    }
     const cadenceForSource = (source: Source) => ({
       deferReason: cadencePlan.deferred.get(source.id),
       backoffMinutes: cadencePlan.backoffMinutes.get(source.id) ?? 0,

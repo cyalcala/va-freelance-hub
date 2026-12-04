@@ -1,0 +1,303 @@
+{
+ "retryAfterSecondsInstant": [
+  {
+   "receivedMs": 0,
+   "seconds": 0,
+   "expected": 0
+  },
+  {
+   "receivedMs": 0,
+   "seconds": 1,
+   "expected": 1000
+  },
+  {
+   "receivedMs": 0,
+   "seconds": 1000,
+   "expected": 1000000
+  },
+  {
+   "receivedMs": 1,
+   "seconds": 253402300799,
+   "expected": 253402300799001
+  },
+  {
+   "receivedMs": 1000,
+   "seconds": 0,
+   "expected": 1000
+  },
+  {
+   "receivedMs": 1000,
+   "seconds": 120,
+   "expected": 121000
+  },
+  {
+   "receivedMs": 1000,
+   "seconds": 86400,
+   "expected": 86401000
+  },
+  {
+   "receivedMs": 253402300798999,
+   "seconds": 0,
+   "expected": 253402300798999
+  },
+  {
+   "receivedMs": 253402300798999,
+   "seconds": 1,
+   "expected": 253402300799999
+  },
+  {
+   "receivedMs": 253402300799000,
+   "seconds": 1,
+   "expected": null
+  },
+  {
+   "receivedMs": 253402300799499,
+   "seconds": 0,
+   "expected": 253402300799499
+  },
+  {
+   "receivedMs": 253402300799499,
+   "seconds": 1,
+   "expected": null
+  },
+  {
+   "receivedMs": 253402300799999,
+   "seconds": 0,
+   "expected": 253402300799999
+  },
+  {
+   "receivedMs": 253402300799999,
+   "seconds": 1,
+   "expected": null
+  },
+  {
+   "receivedMs": 253402300800000,
+   "seconds": 0,
+   "expected": null
+  },
+  {
+   "receivedMs": 253402300800000,
+   "seconds": 1,
+   "expected": null
+  },
+  {
+   "receivedMs": 0,
+   "seconds": 9007199254740991,
+   "expected": null
+  }
+ ],
+ "nextEligibleMs": [
+  {
+   "limitedMs": 0,
+   "retryAtMs": null,
+   "expected": 86400000
+  },
+  {
+   "limitedMs": 0,
+   "retryAtMs": 0,
+   "expected": 86400000
+  },
+  {
+   "limitedMs": 0,
+   "retryAtMs": 1,
+   "expected": 1
+  },
+  {
+   "limitedMs": 10,
+   "retryAtMs": 50,
+   "expected": 50
+  },
+  {
+   "limitedMs": 10,
+   "retryAtMs": 5,
+   "expected": 86400010
+  },
+  {
+   "limitedMs": 10,
+   "retryAtMs": 10,
+   "expected": 86400010
+  },
+  {
+   "limitedMs": 10,
+   "retryAtMs": null,
+   "expected": 86400010
+  },
+  {
+   "limitedMs": 50,
+   "retryAtMs": 0,
+   "expected": 86400050
+  },
+  {
+   "limitedMs": 253402214399999,
+   "retryAtMs": null,
+   "expected": 253402300799999
+  },
+  {
+   "limitedMs": 253402214399999,
+   "retryAtMs": 253402300799999,
+   "expected": 253402300799999
+  },
+  {
+   "limitedMs": 253402214399999,
+   "retryAtMs": 253402300799998,
+   "expected": 253402300799998
+  },
+  {
+   "limitedMs": 253402300799998,
+   "retryAtMs": 253402300799999,
+   "expected": 253402300799999
+  },
+  {
+   "limitedMs": 253402300799999,
+   "retryAtMs": null,
+   "expected": 253402387199999
+  },
+  {
+   "limitedMs": 253402300799999,
+   "retryAtMs": 253402300799999,
+   "expected": 253402387199999
+  },
+  {
+   "limitedMs": 253402300799999,
+   "retryAtMs": 253402300799998,
+   "expected": 253402387199999
+  },
+  {
+   "limitedMs": 253402300799999,
+   "retryAtMs": 253402300800000,
+   "expected": 253402300800000
+  },
+  {
+   "limitedMs": 253402300800000,
+   "retryAtMs": null,
+   "expected": null
+  },
+  {
+   "limitedMs": 253402300800000,
+   "retryAtMs": 253402300800001,
+   "expected": null
+  }
+ ],
+ "pollIntervalMs": [
+  {
+   "minMs": 600000,
+   "maxMs": 3600000,
+   "consecutiveEmpty": 0,
+   "expected": 600000
+  },
+  {
+   "minMs": 600000,
+   "maxMs": 3600000,
+   "consecutiveEmpty": 1,
+   "expected": 1200000
+  },
+  {
+   "minMs": 600000,
+   "maxMs": 3600000,
+   "consecutiveEmpty": 2,
+   "expected": 1800000
+  },
+  {
+   "minMs": 600000,
+   "maxMs": 3600000,
+   "consecutiveEmpty": 5,
+   "expected": 3600000
+  },
+  {
+   "minMs": 600000,
+   "maxMs": 3600000,
+   "consecutiveEmpty": 9,
+   "expected": 3600000
+  },
+  {
+   "minMs": 600000,
+   "maxMs": 3600000,
+   "consecutiveEmpty": 100,
+   "expected": 3600000
+  },
+  {
+   "minMs": 600000,
+   "maxMs": 3600000,
+   "consecutiveEmpty": 4294967295,
+   "expected": 3600000
+  },
+  {
+   "minMs": 5,
+   "maxMs": 3,
+   "consecutiveEmpty": 0,
+   "expected": 3
+  },
+  {
+   "minMs": 5,
+   "maxMs": 3,
+   "consecutiveEmpty": 1,
+   "expected": 3
+  },
+  {
+   "minMs": 5,
+   "maxMs": 3,
+   "consecutiveEmpty": 100,
+   "expected": 3
+  },
+  {
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "consecutiveEmpty": 0,
+   "expected": 3600000
+  },
+  {
+   "minMs": 3600000,
+   "maxMs": 3600000,
+   "consecutiveEmpty": 5,
+   "expected": 3600000
+  },
+  {
+   "minMs": 0,
+   "maxMs": 3600000,
+   "consecutiveEmpty": 0,
+   "expected": 0
+  },
+  {
+   "minMs": 0,
+   "maxMs": 3600000,
+   "consecutiveEmpty": 5,
+   "expected": 0
+  },
+  {
+   "minMs": 0,
+   "maxMs": 0,
+   "consecutiveEmpty": 0,
+   "expected": 0
+  },
+  {
+   "minMs": 9007199254740000,
+   "maxMs": 9007199254740991,
+   "consecutiveEmpty": 100,
+   "expected": 9007199254740991
+  },
+  {
+   "minMs": 1,
+   "maxMs": 9007199254740991,
+   "consecutiveEmpty": 4294967295,
+   "expected": 4294967296
+  },
+  {
+   "minMs": 2,
+   "maxMs": 9007199254740991,
+   "consecutiveEmpty": 4294967295,
+   "expected": 8589934592
+  },
+  {
+   "minMs": 4000000000,
+   "maxMs": 9007199254740991,
+   "consecutiveEmpty": 4294967295,
+   "expected": 9007199254740991
+  },
+  {
+   "minMs": 253402300799999,
+   "maxMs": 600000,
+   "consecutiveEmpty": 5,
+   "expected": 600000
+  }
+ ]
+}

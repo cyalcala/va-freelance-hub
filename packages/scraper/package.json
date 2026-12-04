@@ -9,7 +9,8 @@
     "./html": "./html.ts",
     "./json": "./json.ts",
     "./sources": "./sources.ts",
-    "./policy-resolver": "./policy-resolver.ts"
+    "./policy-resolver": "./policy-resolver.ts",
+    "./math04-polling": "./math04-polling.ts"
   },
   "dependencies": {
     "@libsql/client": "0.18.0",
