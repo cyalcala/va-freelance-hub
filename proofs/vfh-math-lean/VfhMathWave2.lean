@@ -479,6 +479,70 @@ theorem next_eligible_progress (l : Std.U64) (ra : Option Std.U64) :
     | scalar_tac
 
 open polling in
+/-- MATH-04 (authoritative policy, 2026-12-04): the production host hold is exactly
+    `max(l + max(24h, cadence), retry_at)`. It never undercuts the daily floor or the
+    source cadence floor, always honours a later Retry-After, and is refused only
+    when the floor instant would pass 9999-12-31T23:59:59.999Z. -/
+theorem host_hold_spec (l c : Std.U64) (ra : Option Std.U64) :
+    host_hold_ms l ra c ⦃ o =>
+      (∀ t, o = some t → l.val + max 86400000 c.val ≤ t.val ∧
+        (∀ r, ra = some r → r.val ≤ t.val) ∧
+        (t.val = l.val + max 86400000 c.val ∨ ra = some t)) ∧
+      (o = none → 253402300799999 < l.val + max 86400000 c.val) ⦄ := by
+  unfold host_hold_ms
+  have hmax : calendar.MAX_ISO_MS.val = 253402300799999 := by simp [calendar.MAX_ISO_MS]
+  have hc : DEFAULT_HOST_COOLDOWN_MS.val = 86400000 := by simp [DEFAULT_HOST_COOLDOWN_MS]
+  by_cases hl : l > calendar.MAX_ISO_MS
+  · simp only [hl, ↓reduceIte, WP.spec_ok]
+    refine ⟨by intros; simp_all, fun _ => ?_⟩
+    have : l.val > 253402300799999 := by scalar_tac
+    omega
+  simp only [hl, ↓reduceIte]
+  by_cases hcd : c > DEFAULT_HOST_COOLDOWN_MS <;> simp only [hcd, ↓reduceIte, bind_ok]
+  all_goals
+    have hcv : (c > DEFAULT_HOST_COOLDOWN_MS) ↔ c.val > 86400000 := by scalar_tac
+    have hlv : l.val ≤ 253402300799999 := by scalar_tac
+    step*
+  all_goals (try simp only [Nat.max_def] at *)
+  all_goals (try split_ifs at *)
+  all_goals first
+    | (refine ⟨?_, ?_⟩ <;> intros <;> simp_all <;> omega)
+    | (refine ⟨?_, ?_⟩ <;> intros <;> simp_all)
+    | scalar_tac
+
+open polling in
+/-- MATH-04: `next_eligible_ms` releases a host either exactly at the 24h default or at
+    the supplied Retry-After instant (value characterisation used for dominance). -/
+theorem next_eligible_value (l : Std.U64) (ra : Option Std.U64) :
+    next_eligible_ms l ra ⦃ o => ∀ u, o = some u → (u.val = l.val + 86400000 ∨ ra = some u) ⦄ := by
+  unfold next_eligible_ms
+  have hmax : calendar.MAX_ISO_MS.val = 253402300799999 := by simp [calendar.MAX_ISO_MS]
+  have hc : DEFAULT_HOST_COOLDOWN_MS.val = 86400000 := by simp [DEFAULT_HOST_COOLDOWN_MS]
+  step*
+  all_goals first
+    | (intros; simp_all; omega)
+    | (intros; simp_all)
+    | scalar_tac
+
+open polling in
+/-- MATH-04 (policy decision 2026-12-04): the authoritative production hold never
+    releases a host earlier than the proved `next_eligible_ms` rule, so its progress /
+    no-storm guarantees (`next_eligible_progress`, TLA+ `NoPollStorm`,
+    `BackoffProgress`) are preserved by the stricter production behaviour. -/
+theorem host_hold_dominates_next_eligible (l c : Std.U64) (ra : Option Std.U64) (t u : Std.U64)
+    (ht : host_hold_ms l ra c = ok (some t)) (hu : next_eligible_ms l ra = ok (some u)) :
+    u.val ≤ t.val := by
+  obtain ⟨o, ho, hP⟩ := wp_ok (host_hold_spec l c ra)
+  obtain ⟨o', ho', hQ⟩ := wp_ok (next_eligible_value l ra)
+  rw [ht, ok.injEq] at ho; rw [hu, ok.injEq] at ho'
+  subst ho; subst ho'
+  obtain ⟨hfloor, hr, -⟩ := hP.1 t rfl
+  rcases hQ u rfl with h | h
+  · have : 86400000 ≤ max 86400000 c.val := le_max_left _ _
+    omega
+  · exact hr u h
+
+open polling in
 /-- MATH-04: the polling interval always stays inside the declared cadence envelope
     `[min, max]` and equals `min(min * (1 + empty), max)`; it never overflows. -/
 theorem poll_interval_spec (mn mx : Std.U64) (k : Std.U32) (h : mn.val < mx.val) :
