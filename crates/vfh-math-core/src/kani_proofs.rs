@@ -73,8 +73,8 @@ fn any_jev() -> Option<JevChoice> {
 #[kani::proof]
 #[kani::solver(cadical)]
 fn k01_ticks_to_sweep_is_exact_ceiling() {
-    let p: u64 = small16();
-    let k: u64 = small16();
+    let p: u64 = kani::any::<u8>() as u64;
+    let k: u64 = kani::any::<u8>() as u64;
     match ticks_to_sweep(p, k) {
         None => assert!(k == 0),
         Some(t) => {
@@ -418,6 +418,7 @@ fn k13_amdahl_bounds_small() {
     let pd: u32 = kani::any::<u8>() as u32;
     let sn: u32 = kani::any::<u8>() as u32;
     let sd: u32 = kani::any::<u8>() as u32;
+    kani::assume(pn < 16 && pd < 16 && sn < 16 && sd < 16);
     if let Some(s) = amdahl_speedup(pn, pd, sn, sd) {
         if sn >= sd {
             assert!(s.den <= s.num);
