@@ -18,8 +18,40 @@ set_option maxRecDepth 2048
 
 namespace VfhMathCore
 
+/-- [vfh_math_core::amdahl::Speedup]
+    Source: 'src/amdahl.rs', lines 11:0-14:1
+    Visibility: public -/
+structure amdahl.Speedup where
+  num : Std.U128
+  den : Std.U128
+
+/-- [vfh_math_core::concentration::ConcentrationStatus]
+    Source: 'src/concentration.rs', lines 21:0-25:1
+    Visibility: public -/
+@[discriminant isize]
+inductive concentration.ConcentrationStatus where
+| Unknown : concentration.ConcentrationStatus
+| Ok : concentration.ConcentrationStatus
+| Breach : concentration.ConcentrationStatus
+
+/-- [vfh_math_core::concentration::AllowanceStatus]
+    Source: 'src/concentration.rs', lines 65:0-70:1
+    Visibility: public -/
+@[discriminant isize]
+inductive concentration.AllowanceStatus where
+| Unknown : concentration.AllowanceStatus
+| Allowed : concentration.AllowanceStatus
+| Blocked : concentration.AllowanceStatus
+
+/-- [vfh_math_core::concentration::Allowance]
+    Source: 'src/concentration.rs', lines 74:0-77:1
+    Visibility: public -/
+structure concentration.Allowance where
+  allowed : Std.U64
+  status : concentration.AllowanceStatus
+
 /-- [vfh_math_core::types::ContentHashVersion]
-    Source: 'src/types.rs', lines 18:0-21:1
+    Source: 'src/types.rs', lines 22:0-25:1
     Visibility: public -/
 @[discriminant isize]
 inductive types.ContentHashVersion where
@@ -33,6 +65,62 @@ structure content_hash.ContentHash where
   version : types.ContentHashVersion
   hex : Array Std.U8 16#usize
 
+/-- [vfh_math_core::freshness::Freshness]
+    Source: 'src/freshness.rs', lines 17:0-21:1
+    Visibility: public -/
+@[discriminant isize]
+inductive freshness.Freshness where
+| Future : freshness.Freshness
+| WithinWindow : freshness.Freshness
+| Stale : freshness.Freshness
+
+/-- [vfh_math_core::health::AttemptOutcome]
+    Source: 'src/health.rs', lines 17:0-23:1
+    Visibility: public -/
+@[discriminant isize]
+inductive health.AttemptOutcome where
+| HealthyWithResults : health.AttemptOutcome
+| HealthyEmpty : health.AttemptOutcome
+| RateLimited : health.AttemptOutcome
+| FetchFailed : health.AttemptOutcome
+| ParseFailed : health.AttemptOutcome
+
+/-- [vfh_math_core::health::FailoverAction]
+    Source: 'src/health.rs', lines 47:0-51:1
+    Visibility: public -/
+@[discriminant isize]
+inductive health.FailoverAction where
+| Unknown : health.FailoverAction
+| Takeover : health.FailoverAction
+| Standby : health.FailoverAction
+
+/-- [vfh_math_core::lifecycle::ComplianceState]
+    Source: 'src/lifecycle.rs', lines 13:0-20:1
+    Visibility: public -/
+@[discriminant isize]
+inductive lifecycle.ComplianceState where
+| NeedsReview : lifecycle.ComplianceState
+| Allowed : lifecycle.ComplianceState
+| Conditional : lifecycle.ComplianceState
+| AwaitingPermission : lifecycle.ComplianceState
+| Blocked : lifecycle.ComplianceState
+| Deprecated : lifecycle.ComplianceState
+
+/-- [vfh_math_core::lifecycle::OperationalState]
+    Source: 'src/lifecycle.rs', lines 24:0-34:1
+    Visibility: public -/
+@[discriminant isize]
+inductive lifecycle.OperationalState where
+| Candidate : lifecycle.OperationalState
+| Shadow : lifecycle.OperationalState
+| Canary : lifecycle.OperationalState
+| Active : lifecycle.OperationalState
+| ReviewDue : lifecycle.OperationalState
+| Degraded : lifecycle.OperationalState
+| Quarantined : lifecycle.OperationalState
+| Paused : lifecycle.OperationalState
+| Retired : lifecycle.OperationalState
+
 /-- [vfh_math_core::processing_mode::ProcessingMode]
     Source: 'src/processing_mode.rs', lines 21:0-26:1
     Visibility: public -/
@@ -44,7 +132,7 @@ inductive processing_mode.ProcessingMode where
 | BoundedReplay : processing_mode.ProcessingMode
 
 /-- [vfh_math_core::types::MaterialDigests]
-    Source: 'src/types.rs', lines 49:0-54:1
+    Source: 'src/types.rs', lines 53:0-58:1
     Visibility: public -/
 structure types.MaterialDigests where
   fingerprint_hash : Str
@@ -53,7 +141,7 @@ structure types.MaterialDigests where
   policy_hash : Str
 
 /-- [vfh_math_core::types::VersionDeps]
-    Source: 'src/types.rs', lines 36:0-44:1
+    Source: 'src/types.rs', lines 40:0-48:1
     Visibility: public -/
 structure types.VersionDeps where
   policy_version : Str
@@ -85,7 +173,7 @@ structure processing_mode.ModeDecision where
   dependency_count : Std.Usize
 
 /-- [vfh_math_core::types::Dependency]
-    Source: 'src/types.rs', lines 60:0-71:1
+    Source: 'src/types.rs', lines 64:0-75:1
     Visibility: public -/
 @[discriminant isize]
 inductive types.Dependency where
@@ -99,5 +187,32 @@ inductive types.Dependency where
 | Schema : types.Dependency
 | Model : types.Dependency
 | Taxonomy : types.Dependency
+
+/-- [vfh_math_core::qualification::PublishAction]
+    Source: 'src/qualification.rs', lines 48:0-52:1
+    Visibility: public -/
+@[discriminant isize]
+inductive qualification.PublishAction where
+| Publish : qualification.PublishAction
+| Hold : qualification.PublishAction
+| Reject : qualification.PublishAction
+
+/-- [vfh_math_core::qualification::JevChoice]
+    Source: 'src/qualification.rs', lines 56:0-60:1
+    Visibility: public -/
+@[discriminant isize]
+inductive qualification.JevChoice where
+| Admit : qualification.JevChoice
+| Shadow : qualification.JevChoice
+| Reject : qualification.JevChoice
+
+/-- [vfh_math_core::queue::QueueStability]
+    Source: 'src/queue.rs', lines 29:0-33:1
+    Visibility: public -/
+@[discriminant isize]
+inductive queue.QueueStability where
+| Stable : queue.QueueStability
+| Unstable : queue.QueueStability
+| Unknown : queue.QueueStability
 
 end VfhMathCore

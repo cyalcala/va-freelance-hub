@@ -7,6 +7,10 @@
 /// Contract version for this Wave 1 core. Bump only when the math rules change.
 pub const WAVE1_CONTRACT_VERSION: u32 = 1;
 
+/// Contract version for the Wave 2 kernels (MATH-01..08, 11..13). Clocks are
+/// explicit `u64` Unix milliseconds; ratios are exact integer pairs.
+pub const WAVE2_CONTRACT_VERSION: u32 = 2;
+
 /// Stored / declared content-hash scheme. `contentHash@v1` is the live D1 scheme
 /// and must not be rewritten in place. `contentHash@v2` is the length-prefixed
 /// scheme that closes F-W2-2.

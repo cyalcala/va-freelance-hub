@@ -108,3 +108,6 @@ bun-debug.log*
 # Rust / Lean rebuildable artifacts
 target/
 .lake/
+
+# formal-verification build outputs
+target-kani/

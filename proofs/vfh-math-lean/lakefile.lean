@@ -19,3 +19,9 @@ lean_lib «VfhMathCore»
 
 @[default_target]
 lean_lib «VfhMathTheorems»
+
+@[default_target]
+lean_lib «VfhMathWave2»
+
+@[default_target]
+lean_lib «VfhMathWilson»

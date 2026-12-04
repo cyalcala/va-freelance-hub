@@ -32,6 +32,661 @@ impl_def Str.Insts.CoreCmpPartialEqStr : core.cmp.PartialEq Str Str := {
   ne := core.cmp.PartialEq.ne.trait_default Str.Insts.CoreCmpPartialEqStr
 }
 
+/-- [vfh_math_core::allocation::REBUILD_BATCH_SIZE]
+    Source: 'src/allocation.rs', lines 12:0-12:40
+    Visibility: public -/
+@[global_simps, irreducible]
+def allocation.REBUILD_BATCH_SIZE : Std.U64 := 250#u64
+
+/-- [vfh_math_core::allocation::MAX_POPULATION]
+    Source: 'src/allocation.rs', lines 14:0-14:37
+    Visibility: public -/
+@[global_simps, irreducible]
+def allocation.MAX_POPULATION : Std.U64 := 5000#u64
+
+/-- [vfh_math_core::allocation::ticks_to_sweep]:
+    Source: 'src/allocation.rs', lines 17:0-27:1
+    Visibility: public -/
+def allocation.ticks_to_sweep
+  (population : Std.U64) (per_tick : Std.U64) : Result (Option Std.U64) := do
+  if per_tick = 0#u64
+  then ok none
+  else
+    let q ← population / per_tick
+    let i ← population % per_tick
+    if i = 0#u64
+    then ok (some q)
+    else let i1 ← q + 1#u64
+         ok (some i1)
+
+/-- [vfh_math_core::allocation::round_robin_share]:
+    Source: 'src/allocation.rs', lines 31:0-41:1
+    Visibility: public -/
+def allocation.round_robin_share
+  (budget : Std.U64) (n : Std.U64) (index : Std.U64) :
+  Result (Option Std.U64)
+  := do
+  if n = 0#u64
+  then ok none
+  else
+    if index >= n
+    then ok none
+    else
+      let base ← budget / n
+      let i ← budget % n
+      if index < i
+      then let i1 ← base + 1#u64
+           ok (some i1)
+      else ok (some base)
+
+/-- [vfh_math_core::amdahl::{impl core::clone::Clone for vfh_math_core::amdahl::Speedup}::clone]:
+    Source: 'src/amdahl.rs', lines 9:9-9:14
+    Visibility: public -/
+def amdahl.Speedup.Insts.CoreCloneClone.clone
+  (self : amdahl.Speedup) : Result amdahl.Speedup := do
+  ok self
+
+/-- Trait implementation: [vfh_math_core::amdahl::{impl core::clone::Clone for vfh_math_core::amdahl::Speedup}]
+    Source: 'src/amdahl.rs', lines 9:9-9:14 -/
+@[reducible]
+def amdahl.Speedup.Insts.CoreCloneClone : core.clone.Clone amdahl.Speedup := {
+  clone := amdahl.Speedup.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [vfh_math_core::amdahl::{impl core::marker::Copy for vfh_math_core::amdahl::Speedup}]
+    Source: 'src/amdahl.rs', lines 9:16-9:20 -/
+@[reducible]
+def amdahl.Speedup.Insts.CoreMarkerCopy : core.marker.Copy amdahl.Speedup := {
+  cloneInst := amdahl.Speedup.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [vfh_math_core::amdahl::{impl core::marker::StructuralPartialEq for vfh_math_core::amdahl::Speedup}]
+    Source: 'src/amdahl.rs', lines 9:22-9:31 -/
+@[reducible]
+def amdahl.Speedup.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq amdahl.Speedup := {
+}
+
+/-- [vfh_math_core::amdahl::{impl core::cmp::PartialEq<vfh_math_core::amdahl::Speedup> for vfh_math_core::amdahl::Speedup}::eq]:
+    Source: 'src/amdahl.rs', lines 9:22-9:31
+    Visibility: public -/
+def amdahl.Speedup.Insts.CoreCmpPartialEqSpeedup.eq
+  (self : amdahl.Speedup) (other : amdahl.Speedup) : Result Bool := do
+  if self.num = other.num
+  then ok (self.den = other.den)
+  else ok false
+
+/-- Trait implementation: [vfh_math_core::amdahl::{impl core::cmp::PartialEq<vfh_math_core::amdahl::Speedup> for vfh_math_core::amdahl::Speedup}]
+    Source: 'src/amdahl.rs', lines 9:22-9:31 -/
+@[reducible]
+impl_def amdahl.Speedup.Insts.CoreCmpPartialEqSpeedup : core.cmp.PartialEq
+  amdahl.Speedup amdahl.Speedup := {
+  eq := amdahl.Speedup.Insts.CoreCmpPartialEqSpeedup.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    amdahl.Speedup.Insts.CoreCmpPartialEqSpeedup
+}
+
+/-- [vfh_math_core::amdahl::{impl core::cmp::Eq for vfh_math_core::amdahl::Speedup}::assert_fields_are_eq]:
+    Source: 'src/amdahl.rs', lines 9:33-9:35
+    Visibility: public -/
+def amdahl.Speedup.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : amdahl.Speedup) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [vfh_math_core::amdahl::{impl core::cmp::Eq for vfh_math_core::amdahl::Speedup}]
+    Source: 'src/amdahl.rs', lines 9:33-9:35 -/
+@[reducible]
+def amdahl.Speedup.Insts.CoreCmpEq : core.cmp.Eq amdahl.Speedup := {
+  partialEqInst := amdahl.Speedup.Insts.CoreCmpPartialEqSpeedup
+  assert_fields_are_eq := amdahl.Speedup.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [vfh_math_core::amdahl::amdahl_speedup]:
+    Source: 'src/amdahl.rs', lines 17:0-24:1
+    Visibility: public -/
+def amdahl.amdahl_speedup
+  (p_num : Std.U32) (p_den : Std.U32) (s_num : Std.U32) (s_den : Std.U32) :
+  Result (Option amdahl.Speedup)
+  := do
+  if p_den = 0#u32
+  then ok none
+  else
+    if p_num > p_den
+    then ok none
+    else
+      if s_num = 0#u32
+      then ok none
+      else
+        if s_den = 0#u32
+        then ok none
+        else
+          let i ← lift (UScalar.cast .U128 p_den)
+          let i1 ← lift (UScalar.cast .U128 s_num)
+          let num ← i * i1
+          let i2 ← p_den - p_num
+          let i3 ← lift (UScalar.cast .U128 i2)
+          let i4 ← lift (UScalar.cast .U128 s_num)
+          let i5 ← i3 * i4
+          let i6 ← lift (UScalar.cast .U128 p_num)
+          let i7 ← lift (UScalar.cast .U128 s_den)
+          let i8 ← i6 * i7
+          let den ← i5 + i8
+          ok (some { num, den })
+
+/-- [vfh_math_core::calendar::MS_PER_DAY]
+    Source: 'src/calendar.rs', lines 11:0-11:39
+    Visibility: public -/
+@[global_simps, irreducible] def calendar.MS_PER_DAY : Std.U64 := 86400000#u64
+
+/-- [vfh_math_core::calendar::MAX_ISO_YEAR]
+    Source: 'src/calendar.rs', lines 13:0-13:35
+    Visibility: public -/
+@[global_simps, irreducible] def calendar.MAX_ISO_YEAR : Std.U32 := 9999#u32
+
+/-- [vfh_math_core::calendar::MAX_ISO_MS]
+    Source: 'src/calendar.rs', lines 16:0-16:48
+    Visibility: public -/
+@[global_simps, irreducible]
+def calendar.MAX_ISO_MS : Std.U64 := 253402300799999#u64
+
+/-- [vfh_math_core::calendar::UNIX_EPOCH_DAY]
+    Source: 'src/calendar.rs', lines 18:0-18:40
+    Visibility: public -/
+@[global_simps, irreducible]
+def calendar.UNIX_EPOCH_DAY : Std.U64 := 865565#u64
+
+/-- [vfh_math_core::calendar::is_leap_year]:
+    Source: 'src/calendar.rs', lines 20:0-22:1
+    Visibility: public -/
+def calendar.is_leap_year (year : Std.U32) : Result Bool := do
+  let i ← year % 4#u32
+  if i = 0#u32
+  then
+    let i1 ← year % 100#u32
+    if i1 != 0#u32
+    then ok true
+    else let i2 ← year % 400#u32
+         ok (i2 = 0#u32)
+  else let i1 ← year % 400#u32
+       ok (i1 = 0#u32)
+
+/-- [vfh_math_core::calendar::days_in_month]:
+    Source: 'src/calendar.rs', lines 26:0-38:1
+    Visibility: public -/
+def calendar.days_in_month
+  (year : Std.U32) (month : Std.U32) : Result Std.U32 := do
+  if month = 2#u32
+  then let b ← calendar.is_leap_year year
+       if b
+       then ok 29#u32
+       else ok 28#u32
+  else
+    if month = 4#u32
+    then ok 30#u32
+    else
+      if month = 6#u32
+      then ok 30#u32
+      else
+        if month = 9#u32
+        then ok 30#u32
+        else if month = 11#u32
+             then ok 30#u32
+             else ok 31#u32
+
+/-- [vfh_math_core::calendar::is_valid_civil_date]:
+    Source: 'src/calendar.rs', lines 42:0-44:1
+    Visibility: public -/
+def calendar.is_valid_civil_date
+  (year : Std.U32) (month : Std.U32) (day : Std.U32) : Result Bool := do
+  if year <= calendar.MAX_ISO_YEAR
+  then
+    if month >= 1#u32
+    then
+      if month <= 12#u32
+      then
+        if day >= 1#u32
+        then let i ← calendar.days_in_month year month
+             ok (day <= i)
+        else ok false
+      else ok false
+    else ok false
+  else ok false
+
+/-- [vfh_math_core::calendar::is_valid_wall_time]:
+    Source: 'src/calendar.rs', lines 47:0-49:1
+    Visibility: public -/
+def calendar.is_valid_wall_time
+  (hour : Std.U32) (minute : Std.U32) (second : Std.U32) (millis : Std.U32) :
+  Result Bool
+  := do
+  if hour <= 23#u32
+  then
+    if minute <= 59#u32
+    then if second <= 59#u32
+         then ok (millis <= 999#u32)
+         else ok false
+    else ok false
+  else ok false
+
+/-- [vfh_math_core::calendar::days_from_civil]:
+    Source: 'src/calendar.rs', lines 55:0-66:1
+    Visibility: public -/
+def calendar.days_from_civil
+  (year : Std.U32) (month : Std.U32) (day : Std.U32) :
+  Result (Option Std.U64)
+  := do
+  if year > calendar.MAX_ISO_YEAR
+  then ok none
+  else
+    if month < 1#u32
+    then ok none
+    else
+      if month > 12#u32
+      then ok none
+      else
+        if day < 1#u32
+        then ok none
+        else
+          if day > 31#u32
+          then ok none
+          else
+            let y ←
+              if month <= 2#u32
+              then do
+                   let i ← lift (UScalar.cast .U64 year)
+                   i + 399#u64
+              else do
+                   let i ← lift (UScalar.cast .U64 year)
+                   i + 400#u64
+            let era ← y / 400#u64
+            let i ← era * 400#u64
+            let yoe ← y - i
+            let mp ←
+              if month > 2#u32
+              then do
+                   let i1 ← lift (UScalar.cast .U64 month)
+                   i1 - 3#u64
+              else do
+                   let i1 ← lift (UScalar.cast .U64 month)
+                   i1 + 9#u64
+            let i1 ← 153#u64 * mp
+            let i2 ← i1 + 2#u64
+            let i3 ← i2 / 5#u64
+            let i4 ← lift (UScalar.cast .U64 day)
+            let i5 ← i3 + i4
+            let doy ← i5 - 1#u64
+            let i6 ← yoe * 365#u64
+            let i7 ← yoe / 4#u64
+            let i8 ← i6 + i7
+            let i9 ← yoe / 100#u64
+            let i10 ← i8 - i9
+            let doe ← i10 + doy
+            let i11 ← era * 146097#u64
+            let i12 ← i11 + doe
+            ok (some i12)
+
+/-- [vfh_math_core::calendar::civil_to_epoch_ms]:
+    Source: 'src/calendar.rs', lines 70:0-94:1
+    Visibility: public -/
+def calendar.civil_to_epoch_ms
+  (year : Std.U32) (month : Std.U32) (day : Std.U32) (hour : Std.U32)
+  (minute : Std.U32) (second : Std.U32) (millis : Std.U32) :
+  Result (Option Std.U64)
+  := do
+  let b ← calendar.is_valid_civil_date year month day
+  if b
+  then
+    let b1 ← calendar.is_valid_wall_time hour minute second millis
+    if b1
+    then
+      let o ← calendar.days_from_civil year month day
+      match o with
+      | none => ok none
+      | some days =>
+        if days < calendar.UNIX_EPOCH_DAY
+        then ok none
+        else
+          let i ← days - calendar.UNIX_EPOCH_DAY
+          let day_ms ← i * calendar.MS_PER_DAY
+          let i1 ← lift (UScalar.cast .U64 hour)
+          let i2 ← i1 * 3600000#u64
+          let i3 ← lift (UScalar.cast .U64 minute)
+          let i4 ← i3 * 60000#u64
+          let i5 ← i2 + i4
+          let i6 ← lift (UScalar.cast .U64 second)
+          let i7 ← i6 * 1000#u64
+          let i8 ← i5 + i7
+          let i9 ← lift (UScalar.cast .U64 millis)
+          let wall_ms ← i8 + i9
+          let i10 ← day_ms + wall_ms
+          ok (some i10)
+    else ok none
+  else ok none
+
+/-- [vfh_math_core::concentration::SOURCE_SHARE_MAX_NUM]
+    Source: 'src/concentration.rs', lines 12:0-12:40
+    Visibility: public -/
+@[global_simps, irreducible]
+def concentration.SOURCE_SHARE_MAX_NUM : Std.U64 := 1#u64
+
+/-- [vfh_math_core::concentration::SOURCE_SHARE_MAX_DEN]
+    Source: 'src/concentration.rs', lines 13:0-13:40
+    Visibility: public -/
+@[global_simps, irreducible]
+def concentration.SOURCE_SHARE_MAX_DEN : Std.U64 := 4#u64
+
+/-- [vfh_math_core::concentration::FAMILY_SHARE_MAX_NUM]
+    Source: 'src/concentration.rs', lines 14:0-14:40
+    Visibility: public -/
+@[global_simps, irreducible]
+def concentration.FAMILY_SHARE_MAX_NUM : Std.U64 := 2#u64
+
+/-- [vfh_math_core::concentration::FAMILY_SHARE_MAX_DEN]
+    Source: 'src/concentration.rs', lines 15:0-15:40
+    Visibility: public -/
+@[global_simps, irreducible]
+def concentration.FAMILY_SHARE_MAX_DEN : Std.U64 := 5#u64
+
+/-- [vfh_math_core::concentration::MIN_INVENTORY_FOR_CONCENTRATION]
+    Source: 'src/concentration.rs', lines 17:0-17:53
+    Visibility: public -/
+@[global_simps, irreducible]
+def concentration.MIN_INVENTORY_FOR_CONCENTRATION : Std.U64 := 100#u64
+
+/-- [vfh_math_core::concentration::{impl core::clone::Clone for vfh_math_core::concentration::ConcentrationStatus}::clone]:
+    Source: 'src/concentration.rs', lines 19:9-19:14
+    Visibility: public -/
+def concentration.ConcentrationStatus.Insts.CoreCloneClone.clone
+  (self : concentration.ConcentrationStatus) :
+  Result concentration.ConcentrationStatus
+  := do
+  ok self
+
+/-- Trait implementation: [vfh_math_core::concentration::{impl core::clone::Clone for vfh_math_core::concentration::ConcentrationStatus}]
+    Source: 'src/concentration.rs', lines 19:9-19:14 -/
+@[reducible]
+def concentration.ConcentrationStatus.Insts.CoreCloneClone : core.clone.Clone
+  concentration.ConcentrationStatus := {
+  clone := concentration.ConcentrationStatus.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [vfh_math_core::concentration::{impl core::marker::Copy for vfh_math_core::concentration::ConcentrationStatus}]
+    Source: 'src/concentration.rs', lines 19:16-19:20 -/
+@[reducible]
+def concentration.ConcentrationStatus.Insts.CoreMarkerCopy : core.marker.Copy
+  concentration.ConcentrationStatus := {
+  cloneInst := concentration.ConcentrationStatus.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [vfh_math_core::concentration::{impl core::marker::StructuralPartialEq for vfh_math_core::concentration::ConcentrationStatus}]
+    Source: 'src/concentration.rs', lines 19:22-19:31 -/
+@[reducible]
+def concentration.ConcentrationStatus.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq concentration.ConcentrationStatus := {
+}
+
+/-- [vfh_math_core::concentration::{impl core::cmp::PartialEq<vfh_math_core::concentration::ConcentrationStatus> for vfh_math_core::concentration::ConcentrationStatus}::eq]:
+    Source: 'src/concentration.rs', lines 19:22-19:31
+    Visibility: public -/
+def
+  concentration.ConcentrationStatus.Insts.CoreCmpPartialEqConcentrationStatus.eq
+  (self : concentration.ConcentrationStatus)
+  (other : concentration.ConcentrationStatus) :
+  Result Bool
+  := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [vfh_math_core::concentration::{impl core::cmp::PartialEq<vfh_math_core::concentration::ConcentrationStatus> for vfh_math_core::concentration::ConcentrationStatus}]
+    Source: 'src/concentration.rs', lines 19:22-19:31 -/
+@[reducible]
+impl_def
+  concentration.ConcentrationStatus.Insts.CoreCmpPartialEqConcentrationStatus :
+  core.cmp.PartialEq concentration.ConcentrationStatus
+  concentration.ConcentrationStatus := {
+  eq :=
+    concentration.ConcentrationStatus.Insts.CoreCmpPartialEqConcentrationStatus.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    concentration.ConcentrationStatus.Insts.CoreCmpPartialEqConcentrationStatus
+}
+
+/-- Trait implementation: [vfh_math_core::concentration::{impl core::cmp::Eq for vfh_math_core::concentration::ConcentrationStatus}]
+    Source: 'src/concentration.rs', lines 19:33-19:35 -/
+@[reducible]
+impl_def concentration.ConcentrationStatus.Insts.CoreCmpEq : core.cmp.Eq
+  concentration.ConcentrationStatus := {
+  partialEqInst :=
+    concentration.ConcentrationStatus.Insts.CoreCmpPartialEqConcentrationStatus
+  assert_fields_are_eq := core.cmp.Eq.assert_fields_are_eq.default
+    concentration.ConcentrationStatus.Insts.CoreCmpEq
+}
+
+/-- [vfh_math_core::concentration::share_exceeds]:
+    Source: 'src/concentration.rs', lines 28:0-30:1
+    Visibility: public -/
+def concentration.share_exceeds
+  (count : Std.U64) (total : Std.U64) (num : Std.U64) (den : Std.U64) :
+  Result Bool
+  := do
+  let i ← lift (UScalar.cast .U128 count)
+  let i1 ← lift (UScalar.cast .U128 den)
+  let i2 ← i * i1
+  let i3 ← lift (UScalar.cast .U128 num)
+  let i4 ← lift (UScalar.cast .U128 total)
+  let i5 ← i3 * i4
+  ok (i2 > i5)
+
+/-- [vfh_math_core::concentration::concentration_status]:
+    Source: 'src/concentration.rs', lines 33:0-41:1
+    Visibility: public -/
+def concentration.concentration_status
+  (top : Std.U64) (total : Std.U64) (num : Std.U64) (den : Std.U64) :
+  Result concentration.ConcentrationStatus
+  := do
+  if total = 0#u64
+  then ok concentration.ConcentrationStatus.Unknown
+  else
+    let b ← concentration.share_exceeds top total num den
+    if b
+    then ok concentration.ConcentrationStatus.Breach
+    else ok concentration.ConcentrationStatus.Ok
+
+/-- [vfh_math_core::concentration::share_room]:
+    Source: 'src/concentration.rs', lines 46:0-61:1
+    Visibility: public -/
+def concentration.share_room
+  (current : Std.U64) (total : Std.U64) (num : Std.U64) (den : Std.U64)
+  (ready : Std.U64) :
+  Result Std.U64
+  := do
+  if num = 0#u64
+  then ok ready
+  else
+    if num >= den
+    then ok ready
+    else
+      let i ← lift (UScalar.cast .U128 num)
+      let i1 ← lift (UScalar.cast .U128 total)
+      let cap ← i * i1
+      let i2 ← lift (UScalar.cast .U128 current)
+      let i3 ← lift (UScalar.cast .U128 den)
+      let used ← i2 * i3
+      if used >= cap
+      then ok 0#u64
+      else
+        let i4 ← cap - used
+        let i5 ← den - num
+        let i6 ← lift (UScalar.cast .U128 i5)
+        let room ← i4 / i6
+        let i7 ← lift (UScalar.cast .U128 ready)
+        if room >= i7
+        then ok ready
+        else ok (UScalar.cast .U64 room)
+
+/-- [vfh_math_core::concentration::{impl core::clone::Clone for vfh_math_core::concentration::AllowanceStatus}::clone]:
+    Source: 'src/concentration.rs', lines 63:9-63:14
+    Visibility: public -/
+def concentration.AllowanceStatus.Insts.CoreCloneClone.clone
+  (self : concentration.AllowanceStatus) :
+  Result concentration.AllowanceStatus
+  := do
+  ok self
+
+/-- Trait implementation: [vfh_math_core::concentration::{impl core::clone::Clone for vfh_math_core::concentration::AllowanceStatus}]
+    Source: 'src/concentration.rs', lines 63:9-63:14 -/
+@[reducible]
+def concentration.AllowanceStatus.Insts.CoreCloneClone : core.clone.Clone
+  concentration.AllowanceStatus := {
+  clone := concentration.AllowanceStatus.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [vfh_math_core::concentration::{impl core::marker::Copy for vfh_math_core::concentration::AllowanceStatus}]
+    Source: 'src/concentration.rs', lines 63:16-63:20 -/
+@[reducible]
+def concentration.AllowanceStatus.Insts.CoreMarkerCopy : core.marker.Copy
+  concentration.AllowanceStatus := {
+  cloneInst := concentration.AllowanceStatus.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [vfh_math_core::concentration::{impl core::marker::StructuralPartialEq for vfh_math_core::concentration::AllowanceStatus}]
+    Source: 'src/concentration.rs', lines 63:22-63:31 -/
+@[reducible]
+def concentration.AllowanceStatus.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq concentration.AllowanceStatus := {
+}
+
+/-- [vfh_math_core::concentration::{impl core::cmp::PartialEq<vfh_math_core::concentration::AllowanceStatus> for vfh_math_core::concentration::AllowanceStatus}::eq]:
+    Source: 'src/concentration.rs', lines 63:22-63:31
+    Visibility: public -/
+def concentration.AllowanceStatus.Insts.CoreCmpPartialEqAllowanceStatus.eq
+  (self : concentration.AllowanceStatus)
+  (other : concentration.AllowanceStatus) :
+  Result Bool
+  := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [vfh_math_core::concentration::{impl core::cmp::PartialEq<vfh_math_core::concentration::AllowanceStatus> for vfh_math_core::concentration::AllowanceStatus}]
+    Source: 'src/concentration.rs', lines 63:22-63:31 -/
+@[reducible]
+impl_def concentration.AllowanceStatus.Insts.CoreCmpPartialEqAllowanceStatus :
+  core.cmp.PartialEq concentration.AllowanceStatus
+  concentration.AllowanceStatus := {
+  eq := concentration.AllowanceStatus.Insts.CoreCmpPartialEqAllowanceStatus.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    concentration.AllowanceStatus.Insts.CoreCmpPartialEqAllowanceStatus
+}
+
+/-- Trait implementation: [vfh_math_core::concentration::{impl core::cmp::Eq for vfh_math_core::concentration::AllowanceStatus}]
+    Source: 'src/concentration.rs', lines 63:33-63:35 -/
+@[reducible]
+impl_def concentration.AllowanceStatus.Insts.CoreCmpEq : core.cmp.Eq
+  concentration.AllowanceStatus := {
+  partialEqInst :=
+    concentration.AllowanceStatus.Insts.CoreCmpPartialEqAllowanceStatus
+  assert_fields_are_eq := core.cmp.Eq.assert_fields_are_eq.default
+    concentration.AllowanceStatus.Insts.CoreCmpEq
+}
+
+/-- [vfh_math_core::concentration::{impl core::clone::Clone for vfh_math_core::concentration::Allowance}::clone]:
+    Source: 'src/concentration.rs', lines 72:9-72:14
+    Visibility: public -/
+def concentration.Allowance.Insts.CoreCloneClone.clone
+  (self : concentration.Allowance) : Result concentration.Allowance := do
+  ok self
+
+/-- Trait implementation: [vfh_math_core::concentration::{impl core::clone::Clone for vfh_math_core::concentration::Allowance}]
+    Source: 'src/concentration.rs', lines 72:9-72:14 -/
+@[reducible]
+def concentration.Allowance.Insts.CoreCloneClone : core.clone.Clone
+  concentration.Allowance := {
+  clone := concentration.Allowance.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [vfh_math_core::concentration::{impl core::marker::Copy for vfh_math_core::concentration::Allowance}]
+    Source: 'src/concentration.rs', lines 72:16-72:20 -/
+@[reducible]
+def concentration.Allowance.Insts.CoreMarkerCopy : core.marker.Copy
+  concentration.Allowance := {
+  cloneInst := concentration.Allowance.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [vfh_math_core::concentration::{impl core::marker::StructuralPartialEq for vfh_math_core::concentration::Allowance}]
+    Source: 'src/concentration.rs', lines 72:22-72:31 -/
+@[reducible]
+def concentration.Allowance.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq concentration.Allowance := {
+}
+
+/-- [vfh_math_core::concentration::{impl core::cmp::PartialEq<vfh_math_core::concentration::Allowance> for vfh_math_core::concentration::Allowance}::eq]:
+    Source: 'src/concentration.rs', lines 72:22-72:31
+    Visibility: public -/
+def concentration.Allowance.Insts.CoreCmpPartialEqAllowance.eq
+  (self : concentration.Allowance) (other : concentration.Allowance) :
+  Result Bool
+  := do
+  if self.allowed = other.allowed
+  then
+    concentration.AllowanceStatus.Insts.CoreCmpPartialEqAllowanceStatus.eq
+      self.status other.status
+  else ok false
+
+/-- Trait implementation: [vfh_math_core::concentration::{impl core::cmp::PartialEq<vfh_math_core::concentration::Allowance> for vfh_math_core::concentration::Allowance}]
+    Source: 'src/concentration.rs', lines 72:22-72:31 -/
+@[reducible]
+impl_def concentration.Allowance.Insts.CoreCmpPartialEqAllowance :
+  core.cmp.PartialEq concentration.Allowance concentration.Allowance := {
+  eq := concentration.Allowance.Insts.CoreCmpPartialEqAllowance.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    concentration.Allowance.Insts.CoreCmpPartialEqAllowance
+}
+
+/-- [vfh_math_core::concentration::{impl core::cmp::Eq for vfh_math_core::concentration::Allowance}::assert_fields_are_eq]:
+    Source: 'src/concentration.rs', lines 72:33-72:35
+    Visibility: public -/
+def concentration.Allowance.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : concentration.Allowance) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [vfh_math_core::concentration::{impl core::cmp::Eq for vfh_math_core::concentration::Allowance}]
+    Source: 'src/concentration.rs', lines 72:33-72:35 -/
+@[reducible]
+def concentration.Allowance.Insts.CoreCmpEq : core.cmp.Eq
+  concentration.Allowance := {
+  partialEqInst := concentration.Allowance.Insts.CoreCmpPartialEqAllowance
+  assert_fields_are_eq :=
+    concentration.Allowance.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [vfh_math_core::concentration::concentration_allowance]:
+    Source: 'src/concentration.rs', lines 81:0-92:1
+    Visibility: public -/
+def concentration.concentration_allowance
+  (source_now : Std.U64) (family_now : Std.U64) (total : Std.U64)
+  (ready : Std.U64) :
+  Result concentration.Allowance
+  := do
+  if total < concentration.MIN_INVENTORY_FOR_CONCENTRATION
+  then ok { allowed := ready, status := concentration.AllowanceStatus.Unknown }
+  else
+    let by_source ←
+      concentration.share_room source_now total
+        concentration.SOURCE_SHARE_MAX_NUM concentration.SOURCE_SHARE_MAX_DEN
+        ready
+    let by_family ←
+      concentration.share_room family_now total
+        concentration.FAMILY_SHARE_MAX_NUM concentration.FAMILY_SHARE_MAX_DEN
+        by_source
+    if by_family = 0#u64
+    then
+      ok { allowed := 0#u64, status := concentration.AllowanceStatus.Blocked }
+    else
+      ok
+        { allowed := by_family, status := concentration.AllowanceStatus.Allowed
+        }
+
 /-- [vfh_math_core::content_hash::V2_PREFIX]
     Source: 'src/content_hash.rs', lines 23:0-23:34
     Visibility: public -/
@@ -91,7 +746,7 @@ def content_hash.ContentHash.Insts.CoreMarkerStructuralPartialEq :
 }
 
 /-- [vfh_math_core::types::{impl core::cmp::PartialEq<vfh_math_core::types::ContentHashVersion> for vfh_math_core::types::ContentHashVersion}::eq]:
-    Source: 'src/types.rs', lines 16:22-16:31
+    Source: 'src/types.rs', lines 20:22-20:31
     Visibility: public -/
 def types.ContentHashVersion.Insts.CoreCmpPartialEqContentHashVersion.eq
   (self : types.ContentHashVersion) (other : types.ContentHashVersion) :
@@ -830,6 +1485,745 @@ def content_hash.content_hash_v2
       let a ← content_hash.cyrb53_finish h14 h24
       ok (some { version := types.ContentHashVersion.V2, hex := a })
 
+/-- [vfh_math_core::coverage::marginal_coverage]: loop body 0:
+    Source: 'src/coverage.rs', lines 19:4-29:5
+    Visibility: public -/
+@[rust_loop_body]
+def coverage.marginal_coverage_loop.body
+  (covered : Slice Std.U64) (candidate : Slice Std.U64) (i : Std.Usize)
+  (j : Std.Usize) (fresh : Std.Usize) :
+  Result (ControlFlow (Std.Usize × Std.Usize × Std.Usize) Std.Usize)
+  := do
+  let i1 := Slice.len candidate
+  if j < i1
+  then
+    let i2 := Slice.len covered
+    if i < i2
+    then
+      let i3 ← Slice.index_usize covered i
+      let i4 ← Slice.index_usize candidate j
+      if i3 < i4
+      then let i5 ← i + 1#usize
+           ok (cont (i5, j, fresh))
+      else
+        let i5 := Slice.len covered
+        if i < i5
+        then
+          if i3 = i4
+          then
+            let i6 ← i + 1#usize
+            let j1 ← j + 1#usize
+            ok (cont (i6, j1, fresh))
+          else
+            let fresh1 ← fresh + 1#usize
+            let j1 ← j + 1#usize
+            ok (cont (i, j1, fresh1))
+        else
+          let fresh1 ← fresh + 1#usize
+          let j1 ← j + 1#usize
+          ok (cont (i, j1, fresh1))
+    else
+      let i3 := Slice.len covered
+      if i < i3
+      then
+        let i4 ← Slice.index_usize covered i
+        let i5 ← Slice.index_usize candidate j
+        if i4 = i5
+        then
+          let i6 ← i + 1#usize
+          let j1 ← j + 1#usize
+          ok (cont (i6, j1, fresh))
+        else
+          let fresh1 ← fresh + 1#usize
+          let j1 ← j + 1#usize
+          ok (cont (i, j1, fresh1))
+      else
+        let fresh1 ← fresh + 1#usize
+        let j1 ← j + 1#usize
+        ok (cont (i, j1, fresh1))
+  else ok (done fresh)
+
+/-- [vfh_math_core::coverage::marginal_coverage]: loop 0:
+    Source: 'src/coverage.rs', lines 19:4-29:5
+    Visibility: public -/
+@[rust_loop]
+def coverage.marginal_coverage_loop
+  (covered : Slice Std.U64) (candidate : Slice Std.U64) (i : Std.Usize)
+  (j : Std.Usize) (fresh : Std.Usize) :
+  Result Std.Usize
+  := do
+  loop
+    (fun (i1, j1, fresh1) => coverage.marginal_coverage_loop.body covered
+      candidate i1 j1 fresh1)
+    (i, j, fresh)
+
+/-- [vfh_math_core::coverage::marginal_coverage]:
+    Source: 'src/coverage.rs', lines 15:0-31:1
+    Visibility: public -/
+@[reducible]
+def coverage.marginal_coverage
+  (covered : Slice Std.U64) (candidate : Slice Std.U64) :
+  Result Std.Usize
+  := do
+  coverage.marginal_coverage_loop covered candidate 0#usize 0#usize 0#usize
+
+/-- [vfh_math_core::coverage::prefers_by_marginal_per_cost]:
+    Source: 'src/coverage.rs', lines 35:0-37:1
+    Visibility: public -/
+def coverage.prefers_by_marginal_per_cost
+  (gain_a : Std.U64) (cost_a : Std.U64) (gain_b : Std.U64) (cost_b : Std.U64) :
+  Result Bool
+  := do
+  let i ← lift (UScalar.cast .U128 gain_a)
+  let i1 ← lift (UScalar.cast .U128 cost_b)
+  let i2 ← i * i1
+  let i3 ← lift (UScalar.cast .U128 gain_b)
+  let i4 ← lift (UScalar.cast .U128 cost_a)
+  let i5 ← i3 * i4
+  ok (i2 > i5)
+
+/-- [vfh_math_core::freshness::MAX_POSTING_AGE_MS]
+    Source: 'src/freshness.rs', lines 11:0-11:52
+    Visibility: public -/
+@[global_simps, irreducible]
+def freshness.MAX_POSTING_AGE_MS : Result Std.U64 :=
+  30#u64 * calendar.MS_PER_DAY
+
+/-- [vfh_math_core::freshness::EVENT_RETENTION_DAYS]
+    Source: 'src/freshness.rs', lines 13:0-13:41
+    Visibility: public -/
+@[global_simps, irreducible]
+def freshness.EVENT_RETENTION_DAYS : Std.U32 := 14#u32
+
+/-- [vfh_math_core::freshness::{impl core::clone::Clone for vfh_math_core::freshness::Freshness}::clone]:
+    Source: 'src/freshness.rs', lines 15:9-15:14
+    Visibility: public -/
+def freshness.Freshness.Insts.CoreCloneClone.clone
+  (self : freshness.Freshness) : Result freshness.Freshness := do
+  ok self
+
+/-- Trait implementation: [vfh_math_core::freshness::{impl core::clone::Clone for vfh_math_core::freshness::Freshness}]
+    Source: 'src/freshness.rs', lines 15:9-15:14 -/
+@[reducible]
+def freshness.Freshness.Insts.CoreCloneClone : core.clone.Clone
+  freshness.Freshness := {
+  clone := freshness.Freshness.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [vfh_math_core::freshness::{impl core::marker::Copy for vfh_math_core::freshness::Freshness}]
+    Source: 'src/freshness.rs', lines 15:16-15:20 -/
+@[reducible]
+def freshness.Freshness.Insts.CoreMarkerCopy : core.marker.Copy
+  freshness.Freshness := {
+  cloneInst := freshness.Freshness.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [vfh_math_core::freshness::{impl core::marker::StructuralPartialEq for vfh_math_core::freshness::Freshness}]
+    Source: 'src/freshness.rs', lines 15:22-15:31 -/
+@[reducible]
+def freshness.Freshness.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq freshness.Freshness := {
+}
+
+/-- [vfh_math_core::freshness::{impl core::cmp::PartialEq<vfh_math_core::freshness::Freshness> for vfh_math_core::freshness::Freshness}::eq]:
+    Source: 'src/freshness.rs', lines 15:22-15:31
+    Visibility: public -/
+def freshness.Freshness.Insts.CoreCmpPartialEqFreshness.eq
+  (self : freshness.Freshness) (other : freshness.Freshness) :
+  Result Bool
+  := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [vfh_math_core::freshness::{impl core::cmp::PartialEq<vfh_math_core::freshness::Freshness> for vfh_math_core::freshness::Freshness}]
+    Source: 'src/freshness.rs', lines 15:22-15:31 -/
+@[reducible]
+impl_def freshness.Freshness.Insts.CoreCmpPartialEqFreshness :
+  core.cmp.PartialEq freshness.Freshness freshness.Freshness := {
+  eq := freshness.Freshness.Insts.CoreCmpPartialEqFreshness.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    freshness.Freshness.Insts.CoreCmpPartialEqFreshness
+}
+
+/-- Trait implementation: [vfh_math_core::freshness::{impl core::cmp::Eq for vfh_math_core::freshness::Freshness}]
+    Source: 'src/freshness.rs', lines 15:33-15:35 -/
+@[reducible]
+impl_def freshness.Freshness.Insts.CoreCmpEq : core.cmp.Eq freshness.Freshness
+  := {
+  partialEqInst := freshness.Freshness.Insts.CoreCmpPartialEqFreshness
+  assert_fields_are_eq := core.cmp.Eq.assert_fields_are_eq.default
+    freshness.Freshness.Insts.CoreCmpEq
+}
+
+/-- [vfh_math_core::freshness::classify_posting_age]:
+    Source: 'src/freshness.rs', lines 24:0-32:1
+    Visibility: public -/
+def freshness.classify_posting_age
+  (posted_ms : Std.U64) (observed_ms : Std.U64) (max_age_ms : Std.U64) :
+  Result freshness.Freshness
+  := do
+  if posted_ms > observed_ms
+  then ok freshness.Freshness.Future
+  else
+    let i ← observed_ms - posted_ms
+    if i > max_age_ms
+    then ok freshness.Freshness.Stale
+    else ok freshness.Freshness.WithinWindow
+
+/-- [vfh_math_core::freshness::retention_cutoff_ms]:
+    Source: 'src/freshness.rs', lines 35:0-42:1
+    Visibility: public -/
+def freshness.retention_cutoff_ms
+  (now_ms : Std.U64) (retention_days : Std.U32) : Result Std.U64 := do
+  let i ← lift (UScalar.cast .U64 retention_days)
+  let span ← i * calendar.MS_PER_DAY
+  if span > now_ms
+  then ok 0#u64
+  else now_ms - span
+
+/-- [vfh_math_core::freshness::is_prunable]:
+    Source: 'src/freshness.rs', lines 45:0-47:1
+    Visibility: public -/
+def freshness.is_prunable
+  (event_ms : Std.U64) (now_ms : Std.U64) (retention_days : Std.U32) :
+  Result Bool
+  := do
+  let i ← freshness.retention_cutoff_ms now_ms retention_days
+  ok (event_ms < i)
+
+/-- [vfh_math_core::health::DEFAULT_STALE_AFTER_MS]
+    Source: 'src/health.rs', lines 13:0-13:52
+    Visibility: public -/
+@[global_simps, irreducible]
+def health.DEFAULT_STALE_AFTER_MS : Result Std.U64 := 30#u64 * 60000#u64
+
+/-- [vfh_math_core::health::{impl core::clone::Clone for vfh_math_core::health::AttemptOutcome}::clone]:
+    Source: 'src/health.rs', lines 15:9-15:14
+    Visibility: public -/
+def health.AttemptOutcome.Insts.CoreCloneClone.clone
+  (self : health.AttemptOutcome) : Result health.AttemptOutcome := do
+  ok self
+
+/-- Trait implementation: [vfh_math_core::health::{impl core::clone::Clone for vfh_math_core::health::AttemptOutcome}]
+    Source: 'src/health.rs', lines 15:9-15:14 -/
+@[reducible]
+def health.AttemptOutcome.Insts.CoreCloneClone : core.clone.Clone
+  health.AttemptOutcome := {
+  clone := health.AttemptOutcome.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [vfh_math_core::health::{impl core::marker::Copy for vfh_math_core::health::AttemptOutcome}]
+    Source: 'src/health.rs', lines 15:16-15:20 -/
+@[reducible]
+def health.AttemptOutcome.Insts.CoreMarkerCopy : core.marker.Copy
+  health.AttemptOutcome := {
+  cloneInst := health.AttemptOutcome.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [vfh_math_core::health::{impl core::marker::StructuralPartialEq for vfh_math_core::health::AttemptOutcome}]
+    Source: 'src/health.rs', lines 15:22-15:31 -/
+@[reducible]
+def health.AttemptOutcome.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq health.AttemptOutcome := {
+}
+
+/-- [vfh_math_core::health::{impl core::cmp::PartialEq<vfh_math_core::health::AttemptOutcome> for vfh_math_core::health::AttemptOutcome}::eq]:
+    Source: 'src/health.rs', lines 15:22-15:31
+    Visibility: public -/
+def health.AttemptOutcome.Insts.CoreCmpPartialEqAttemptOutcome.eq
+  (self : health.AttemptOutcome) (other : health.AttemptOutcome) :
+  Result Bool
+  := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [vfh_math_core::health::{impl core::cmp::PartialEq<vfh_math_core::health::AttemptOutcome> for vfh_math_core::health::AttemptOutcome}]
+    Source: 'src/health.rs', lines 15:22-15:31 -/
+@[reducible]
+impl_def health.AttemptOutcome.Insts.CoreCmpPartialEqAttemptOutcome :
+  core.cmp.PartialEq health.AttemptOutcome health.AttemptOutcome := {
+  eq := health.AttemptOutcome.Insts.CoreCmpPartialEqAttemptOutcome.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    health.AttemptOutcome.Insts.CoreCmpPartialEqAttemptOutcome
+}
+
+/-- Trait implementation: [vfh_math_core::health::{impl core::cmp::Eq for vfh_math_core::health::AttemptOutcome}]
+    Source: 'src/health.rs', lines 15:33-15:35 -/
+@[reducible]
+impl_def health.AttemptOutcome.Insts.CoreCmpEq : core.cmp.Eq
+  health.AttemptOutcome := {
+  partialEqInst := health.AttemptOutcome.Insts.CoreCmpPartialEqAttemptOutcome
+  assert_fields_are_eq := core.cmp.Eq.assert_fields_are_eq.default
+    health.AttemptOutcome.Insts.CoreCmpEq
+}
+
+/-- [vfh_math_core::health::classify_attempt]:
+    Source: 'src/health.rs', lines 25:0-37:1
+    Visibility: public -/
+def health.classify_attempt
+  (http_status : Std.U16) (parse_ok : Bool) (items : Std.U32) :
+  Result health.AttemptOutcome
+  := do
+  if http_status = 429#u16
+  then ok health.AttemptOutcome.RateLimited
+  else
+    if http_status < 200#u16
+    then ok health.AttemptOutcome.FetchFailed
+    else
+      if http_status >= 300#u16
+      then ok health.AttemptOutcome.FetchFailed
+      else
+        if parse_ok
+        then
+          if items = 0#u32
+          then ok health.AttemptOutcome.HealthyEmpty
+          else ok health.AttemptOutcome.HealthyWithResults
+        else ok health.AttemptOutcome.ParseFailed
+
+/-- [vfh_math_core::health::is_failure]:
+    Source: 'src/health.rs', lines 41:0-43:1
+    Visibility: public -/
+def health.is_failure (o : health.AttemptOutcome) : Result Bool := do
+  match o with
+  | health.AttemptOutcome.HealthyWithResults => ok false
+  | health.AttemptOutcome.HealthyEmpty => ok false
+  | health.AttemptOutcome.RateLimited => ok false
+  | health.AttemptOutcome.FetchFailed => ok true
+  | health.AttemptOutcome.ParseFailed => ok true
+
+/-- [vfh_math_core::health::{impl core::clone::Clone for vfh_math_core::health::FailoverAction}::clone]:
+    Source: 'src/health.rs', lines 45:9-45:14
+    Visibility: public -/
+def health.FailoverAction.Insts.CoreCloneClone.clone
+  (self : health.FailoverAction) : Result health.FailoverAction := do
+  ok self
+
+/-- Trait implementation: [vfh_math_core::health::{impl core::clone::Clone for vfh_math_core::health::FailoverAction}]
+    Source: 'src/health.rs', lines 45:9-45:14 -/
+@[reducible]
+def health.FailoverAction.Insts.CoreCloneClone : core.clone.Clone
+  health.FailoverAction := {
+  clone := health.FailoverAction.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [vfh_math_core::health::{impl core::marker::Copy for vfh_math_core::health::FailoverAction}]
+    Source: 'src/health.rs', lines 45:16-45:20 -/
+@[reducible]
+def health.FailoverAction.Insts.CoreMarkerCopy : core.marker.Copy
+  health.FailoverAction := {
+  cloneInst := health.FailoverAction.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [vfh_math_core::health::{impl core::marker::StructuralPartialEq for vfh_math_core::health::FailoverAction}]
+    Source: 'src/health.rs', lines 45:22-45:31 -/
+@[reducible]
+def health.FailoverAction.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq health.FailoverAction := {
+}
+
+/-- [vfh_math_core::health::{impl core::cmp::PartialEq<vfh_math_core::health::FailoverAction> for vfh_math_core::health::FailoverAction}::eq]:
+    Source: 'src/health.rs', lines 45:22-45:31
+    Visibility: public -/
+def health.FailoverAction.Insts.CoreCmpPartialEqFailoverAction.eq
+  (self : health.FailoverAction) (other : health.FailoverAction) :
+  Result Bool
+  := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [vfh_math_core::health::{impl core::cmp::PartialEq<vfh_math_core::health::FailoverAction> for vfh_math_core::health::FailoverAction}]
+    Source: 'src/health.rs', lines 45:22-45:31 -/
+@[reducible]
+impl_def health.FailoverAction.Insts.CoreCmpPartialEqFailoverAction :
+  core.cmp.PartialEq health.FailoverAction health.FailoverAction := {
+  eq := health.FailoverAction.Insts.CoreCmpPartialEqFailoverAction.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    health.FailoverAction.Insts.CoreCmpPartialEqFailoverAction
+}
+
+/-- Trait implementation: [vfh_math_core::health::{impl core::cmp::Eq for vfh_math_core::health::FailoverAction}]
+    Source: 'src/health.rs', lines 45:33-45:35 -/
+@[reducible]
+impl_def health.FailoverAction.Insts.CoreCmpEq : core.cmp.Eq
+  health.FailoverAction := {
+  partialEqInst := health.FailoverAction.Insts.CoreCmpPartialEqFailoverAction
+  assert_fields_are_eq := core.cmp.Eq.assert_fields_are_eq.default
+    health.FailoverAction.Insts.CoreCmpEq
+}
+
+/-- [vfh_math_core::health::decide_failover]:
+    Source: 'src/health.rs', lines 53:0-66:1
+    Visibility: public -/
+def health.decide_failover
+  (now_ms : Std.U64) (last_attempt_ms : Option Std.U64)
+  (stale_after_ms : Std.U64) :
+  Result health.FailoverAction
+  := do
+  match last_attempt_ms with
+  | none => ok health.FailoverAction.Unknown
+  | some t =>
+    if t > now_ms
+    then ok health.FailoverAction.Unknown
+    else
+      let i ← now_ms - t
+      if i >= stale_after_ms
+      then ok health.FailoverAction.Takeover
+      else ok health.FailoverAction.Standby
+
+/-- [vfh_math_core::lifecycle::{impl core::clone::Clone for vfh_math_core::lifecycle::ComplianceState}::clone]:
+    Source: 'src/lifecycle.rs', lines 11:9-11:14
+    Visibility: public -/
+def lifecycle.ComplianceState.Insts.CoreCloneClone.clone
+  (self : lifecycle.ComplianceState) : Result lifecycle.ComplianceState := do
+  ok self
+
+/-- Trait implementation: [vfh_math_core::lifecycle::{impl core::clone::Clone for vfh_math_core::lifecycle::ComplianceState}]
+    Source: 'src/lifecycle.rs', lines 11:9-11:14 -/
+@[reducible]
+def lifecycle.ComplianceState.Insts.CoreCloneClone : core.clone.Clone
+  lifecycle.ComplianceState := {
+  clone := lifecycle.ComplianceState.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [vfh_math_core::lifecycle::{impl core::marker::Copy for vfh_math_core::lifecycle::ComplianceState}]
+    Source: 'src/lifecycle.rs', lines 11:16-11:20 -/
+@[reducible]
+def lifecycle.ComplianceState.Insts.CoreMarkerCopy : core.marker.Copy
+  lifecycle.ComplianceState := {
+  cloneInst := lifecycle.ComplianceState.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [vfh_math_core::lifecycle::{impl core::marker::StructuralPartialEq for vfh_math_core::lifecycle::ComplianceState}]
+    Source: 'src/lifecycle.rs', lines 11:22-11:31 -/
+@[reducible]
+def lifecycle.ComplianceState.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq lifecycle.ComplianceState := {
+}
+
+/-- [vfh_math_core::lifecycle::{impl core::cmp::PartialEq<vfh_math_core::lifecycle::ComplianceState> for vfh_math_core::lifecycle::ComplianceState}::eq]:
+    Source: 'src/lifecycle.rs', lines 11:22-11:31
+    Visibility: public -/
+def lifecycle.ComplianceState.Insts.CoreCmpPartialEqComplianceState.eq
+  (self : lifecycle.ComplianceState) (other : lifecycle.ComplianceState) :
+  Result Bool
+  := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [vfh_math_core::lifecycle::{impl core::cmp::PartialEq<vfh_math_core::lifecycle::ComplianceState> for vfh_math_core::lifecycle::ComplianceState}]
+    Source: 'src/lifecycle.rs', lines 11:22-11:31 -/
+@[reducible]
+impl_def lifecycle.ComplianceState.Insts.CoreCmpPartialEqComplianceState :
+  core.cmp.PartialEq lifecycle.ComplianceState lifecycle.ComplianceState := {
+  eq := lifecycle.ComplianceState.Insts.CoreCmpPartialEqComplianceState.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    lifecycle.ComplianceState.Insts.CoreCmpPartialEqComplianceState
+}
+
+/-- Trait implementation: [vfh_math_core::lifecycle::{impl core::cmp::Eq for vfh_math_core::lifecycle::ComplianceState}]
+    Source: 'src/lifecycle.rs', lines 11:33-11:35 -/
+@[reducible]
+impl_def lifecycle.ComplianceState.Insts.CoreCmpEq : core.cmp.Eq
+  lifecycle.ComplianceState := {
+  partialEqInst :=
+    lifecycle.ComplianceState.Insts.CoreCmpPartialEqComplianceState
+  assert_fields_are_eq := core.cmp.Eq.assert_fields_are_eq.default
+    lifecycle.ComplianceState.Insts.CoreCmpEq
+}
+
+/-- [vfh_math_core::lifecycle::{impl core::clone::Clone for vfh_math_core::lifecycle::OperationalState}::clone]:
+    Source: 'src/lifecycle.rs', lines 22:9-22:14
+    Visibility: public -/
+def lifecycle.OperationalState.Insts.CoreCloneClone.clone
+  (self : lifecycle.OperationalState) : Result lifecycle.OperationalState := do
+  ok self
+
+/-- Trait implementation: [vfh_math_core::lifecycle::{impl core::clone::Clone for vfh_math_core::lifecycle::OperationalState}]
+    Source: 'src/lifecycle.rs', lines 22:9-22:14 -/
+@[reducible]
+def lifecycle.OperationalState.Insts.CoreCloneClone : core.clone.Clone
+  lifecycle.OperationalState := {
+  clone := lifecycle.OperationalState.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [vfh_math_core::lifecycle::{impl core::marker::Copy for vfh_math_core::lifecycle::OperationalState}]
+    Source: 'src/lifecycle.rs', lines 22:16-22:20 -/
+@[reducible]
+def lifecycle.OperationalState.Insts.CoreMarkerCopy : core.marker.Copy
+  lifecycle.OperationalState := {
+  cloneInst := lifecycle.OperationalState.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [vfh_math_core::lifecycle::{impl core::marker::StructuralPartialEq for vfh_math_core::lifecycle::OperationalState}]
+    Source: 'src/lifecycle.rs', lines 22:22-22:31 -/
+@[reducible]
+def lifecycle.OperationalState.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq lifecycle.OperationalState := {
+}
+
+/-- [vfh_math_core::lifecycle::{impl core::cmp::PartialEq<vfh_math_core::lifecycle::OperationalState> for vfh_math_core::lifecycle::OperationalState}::eq]:
+    Source: 'src/lifecycle.rs', lines 22:22-22:31
+    Visibility: public -/
+def lifecycle.OperationalState.Insts.CoreCmpPartialEqOperationalState.eq
+  (self : lifecycle.OperationalState) (other : lifecycle.OperationalState) :
+  Result Bool
+  := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [vfh_math_core::lifecycle::{impl core::cmp::PartialEq<vfh_math_core::lifecycle::OperationalState> for vfh_math_core::lifecycle::OperationalState}]
+    Source: 'src/lifecycle.rs', lines 22:22-22:31 -/
+@[reducible]
+impl_def lifecycle.OperationalState.Insts.CoreCmpPartialEqOperationalState :
+  core.cmp.PartialEq lifecycle.OperationalState lifecycle.OperationalState := {
+  eq := lifecycle.OperationalState.Insts.CoreCmpPartialEqOperationalState.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    lifecycle.OperationalState.Insts.CoreCmpPartialEqOperationalState
+}
+
+/-- Trait implementation: [vfh_math_core::lifecycle::{impl core::cmp::Eq for vfh_math_core::lifecycle::OperationalState}]
+    Source: 'src/lifecycle.rs', lines 22:33-22:35 -/
+@[reducible]
+impl_def lifecycle.OperationalState.Insts.CoreCmpEq : core.cmp.Eq
+  lifecycle.OperationalState := {
+  partialEqInst :=
+    lifecycle.OperationalState.Insts.CoreCmpPartialEqOperationalState
+  assert_fields_are_eq := core.cmp.Eq.assert_fields_are_eq.default
+    lifecycle.OperationalState.Insts.CoreCmpEq
+}
+
+/-- [vfh_math_core::lifecycle::is_valid_operational_transition]:
+    Source: 'src/lifecycle.rs', lines 37:0-50:1
+    Visibility: public -/
+def lifecycle.is_valid_operational_transition
+  («from» : lifecycle.OperationalState) («to» : lifecycle.OperationalState)
+  :
+  Result Bool
+  := do
+  match «from» with
+  | lifecycle.OperationalState.Candidate =>
+    match «to» with
+    | lifecycle.OperationalState.Candidate => ok true
+    | lifecycle.OperationalState.Shadow => ok true
+    | lifecycle.OperationalState.Canary => ok false
+    | lifecycle.OperationalState.Active => ok false
+    | lifecycle.OperationalState.ReviewDue => ok false
+    | lifecycle.OperationalState.Degraded => ok false
+    | lifecycle.OperationalState.Quarantined => ok false
+    | lifecycle.OperationalState.Paused => ok true
+    | lifecycle.OperationalState.Retired => ok true
+  | lifecycle.OperationalState.Shadow =>
+    match «to» with
+    | lifecycle.OperationalState.Candidate => ok false
+    | lifecycle.OperationalState.Shadow => ok true
+    | lifecycle.OperationalState.Canary => ok true
+    | lifecycle.OperationalState.Active => ok false
+    | lifecycle.OperationalState.ReviewDue => ok true
+    | lifecycle.OperationalState.Degraded => ok false
+    | lifecycle.OperationalState.Quarantined => ok true
+    | lifecycle.OperationalState.Paused => ok true
+    | lifecycle.OperationalState.Retired => ok true
+  | lifecycle.OperationalState.Canary =>
+    match «to» with
+    | lifecycle.OperationalState.Candidate => ok false
+    | lifecycle.OperationalState.Shadow => ok true
+    | lifecycle.OperationalState.Canary => ok true
+    | lifecycle.OperationalState.Active => ok true
+    | lifecycle.OperationalState.ReviewDue => ok false
+    | lifecycle.OperationalState.Degraded => ok true
+    | lifecycle.OperationalState.Quarantined => ok true
+    | lifecycle.OperationalState.Paused => ok true
+    | lifecycle.OperationalState.Retired => ok true
+  | lifecycle.OperationalState.Active =>
+    match «to» with
+    | lifecycle.OperationalState.Candidate => ok false
+    | lifecycle.OperationalState.Shadow => ok false
+    | lifecycle.OperationalState.Canary => ok false
+    | lifecycle.OperationalState.Active => ok true
+    | lifecycle.OperationalState.ReviewDue => ok true
+    | lifecycle.OperationalState.Degraded => ok true
+    | lifecycle.OperationalState.Quarantined => ok true
+    | lifecycle.OperationalState.Paused => ok true
+    | lifecycle.OperationalState.Retired => ok true
+  | lifecycle.OperationalState.ReviewDue =>
+    match «to» with
+    | lifecycle.OperationalState.Candidate => ok false
+    | lifecycle.OperationalState.Shadow => ok false
+    | lifecycle.OperationalState.Canary => ok false
+    | lifecycle.OperationalState.Active => ok true
+    | lifecycle.OperationalState.ReviewDue => ok true
+    | lifecycle.OperationalState.Degraded => ok false
+    | lifecycle.OperationalState.Quarantined => ok false
+    | lifecycle.OperationalState.Paused => ok true
+    | lifecycle.OperationalState.Retired => ok true
+  | lifecycle.OperationalState.Degraded =>
+    match «to» with
+    | lifecycle.OperationalState.Candidate => ok false
+    | lifecycle.OperationalState.Shadow => ok false
+    | lifecycle.OperationalState.Canary => ok false
+    | lifecycle.OperationalState.Active => ok true
+    | lifecycle.OperationalState.ReviewDue => ok false
+    | lifecycle.OperationalState.Degraded => ok true
+    | lifecycle.OperationalState.Quarantined => ok true
+    | lifecycle.OperationalState.Paused => ok true
+    | lifecycle.OperationalState.Retired => ok true
+  | lifecycle.OperationalState.Quarantined =>
+    match «to» with
+    | lifecycle.OperationalState.Candidate => ok false
+    | lifecycle.OperationalState.Shadow => ok false
+    | lifecycle.OperationalState.Canary => ok false
+    | lifecycle.OperationalState.Active => ok true
+    | lifecycle.OperationalState.ReviewDue => ok false
+    | lifecycle.OperationalState.Degraded => ok false
+    | lifecycle.OperationalState.Quarantined => ok true
+    | lifecycle.OperationalState.Paused => ok true
+    | lifecycle.OperationalState.Retired => ok true
+  | lifecycle.OperationalState.Paused =>
+    match «to» with
+    | lifecycle.OperationalState.Candidate => ok true
+    | lifecycle.OperationalState.Shadow => ok false
+    | lifecycle.OperationalState.Canary => ok false
+    | lifecycle.OperationalState.Active => ok false
+    | lifecycle.OperationalState.ReviewDue => ok false
+    | lifecycle.OperationalState.Degraded => ok false
+    | lifecycle.OperationalState.Quarantined => ok false
+    | lifecycle.OperationalState.Paused => ok true
+    | lifecycle.OperationalState.Retired => ok true
+  | lifecycle.OperationalState.Retired =>
+    match «to» with
+    | lifecycle.OperationalState.Candidate => ok false
+    | lifecycle.OperationalState.Shadow => ok false
+    | lifecycle.OperationalState.Canary => ok false
+    | lifecycle.OperationalState.Active => ok false
+    | lifecycle.OperationalState.ReviewDue => ok false
+    | lifecycle.OperationalState.Degraded => ok false
+    | lifecycle.OperationalState.Quarantined => ok false
+    | lifecycle.OperationalState.Paused => ok false
+    | lifecycle.OperationalState.Retired => ok true
+
+/-- [vfh_math_core::lifecycle::compliance_allows_collection]:
+    Source: 'src/lifecycle.rs', lines 52:0-54:1
+    Visibility: public -/
+def lifecycle.compliance_allows_collection
+  (c : lifecycle.ComplianceState) : Result Bool := do
+  match c with
+  | lifecycle.ComplianceState.NeedsReview => ok false
+  | lifecycle.ComplianceState.Allowed => ok true
+  | lifecycle.ComplianceState.Conditional => ok true
+  | lifecycle.ComplianceState.AwaitingPermission => ok false
+  | lifecycle.ComplianceState.Blocked => ok false
+  | lifecycle.ComplianceState.Deprecated => ok false
+
+/-- [vfh_math_core::lifecycle::can_enter_shadow]:
+    Source: 'src/lifecycle.rs', lines 57:0-59:1
+    Visibility: public -/
+def lifecycle.can_enter_shadow
+  (c : lifecycle.ComplianceState) (op : lifecycle.OperationalState)
+  (opt_out : Bool) :
+  Result Bool
+  := do
+  if opt_out
+  then ok false
+  else
+    let b ← lifecycle.compliance_allows_collection c
+    if b
+    then
+      lifecycle.OperationalState.Insts.CoreCmpPartialEqOperationalState.eq op
+        lifecycle.OperationalState.Candidate
+    else ok false
+
+/-- [vfh_math_core::lifecycle::may_collect]:
+    Source: 'src/lifecycle.rs', lines 63:0-67:1
+    Visibility: public -/
+def lifecycle.may_collect
+  (c : lifecycle.ComplianceState) (op : lifecycle.OperationalState)
+  (opt_out : Bool) :
+  Result Bool
+  := do
+  if opt_out
+  then ok false
+  else
+    let b ← lifecycle.compliance_allows_collection c
+    if b
+    then
+      match op with
+      | lifecycle.OperationalState.Candidate => ok false
+      | lifecycle.OperationalState.Shadow => ok true
+      | lifecycle.OperationalState.Canary => ok true
+      | lifecycle.OperationalState.Active => ok true
+      | lifecycle.OperationalState.ReviewDue => ok false
+      | lifecycle.OperationalState.Degraded => ok false
+      | lifecycle.OperationalState.Quarantined => ok false
+      | lifecycle.OperationalState.Paused => ok false
+      | lifecycle.OperationalState.Retired => ok false
+    else ok false
+
+/-- [vfh_math_core::polling::DEFAULT_HOST_COOLDOWN_MS]
+    Source: 'src/polling.rs', lines 16:0-16:53
+    Visibility: public -/
+@[global_simps, irreducible]
+def polling.DEFAULT_HOST_COOLDOWN_MS : Std.U64 := 86400000#u64
+
+/-- [vfh_math_core::polling::retry_after_seconds_instant]:
+    Source: 'src/polling.rs', lines 18:0-26:1
+    Visibility: public -/
+def polling.retry_after_seconds_instant
+  (received_ms : Std.U64) (seconds : Std.U64) : Result (Option Std.U64) := do
+  if received_ms > calendar.MAX_ISO_MS
+  then ok none
+  else
+    let i ← calendar.MAX_ISO_MS - received_ms
+    let i1 ← i / 1000#u64
+    if seconds > i1
+    then ok none
+    else let i2 ← seconds * 1000#u64
+         let i3 ← received_ms + i2
+         ok (some i3)
+
+/-- [vfh_math_core::polling::next_eligible_ms]:
+    Source: 'src/polling.rs', lines 30:0-44:1
+    Visibility: public -/
+def polling.next_eligible_ms
+  (limited_ms : Std.U64) (retry_at_ms : Option Std.U64) :
+  Result (Option Std.U64)
+  := do
+  if limited_ms > calendar.MAX_ISO_MS
+  then ok none
+  else
+    match retry_at_ms with
+    | none =>
+      let i ← limited_ms + polling.DEFAULT_HOST_COOLDOWN_MS
+      ok (some i)
+    | some t =>
+      if t > limited_ms
+      then ok retry_at_ms
+      else let i ← limited_ms + polling.DEFAULT_HOST_COOLDOWN_MS
+           ok (some i)
+
+/-- [vfh_math_core::polling::poll_interval_ms]:
+    Source: 'src/polling.rs', lines 48:0-58:1
+    Visibility: public -/
+def polling.poll_interval_ms
+  (min_ms : Std.U64) (max_ms : Std.U64) (consecutive_empty : Std.U32) :
+  Result Std.U64
+  := do
+  if min_ms >= max_ms
+  then ok max_ms
+  else
+    let i ← lift (UScalar.cast .U128 min_ms)
+    let i1 ← lift (UScalar.cast .U128 consecutive_empty)
+    let i2 ← i1 + 1#u128
+    let stretched ← i * i2
+    let i3 ← lift (UScalar.cast .U128 max_ms)
+    if stretched >= i3
+    then ok max_ms
+    else ok (UScalar.cast .U64 stretched)
+
 /-- [vfh_math_core::processing_mode::{impl core::clone::Clone for vfh_math_core::processing_mode::ProcessingMode}::clone]:
     Source: 'src/processing_mode.rs', lines 19:9-19:14
     Visibility: public -/
@@ -1093,14 +2487,14 @@ def processing_mode.sufficient_evidence
   else ok false
 
 /-- [vfh_math_core::types::{impl core::clone::Clone for vfh_math_core::types::Dependency}::clone]:
-    Source: 'src/types.rs', lines 58:9-58:14
+    Source: 'src/types.rs', lines 62:9-62:14
     Visibility: public -/
 def types.Dependency.Insts.CoreCloneClone.clone
   (self : types.Dependency) : Result types.Dependency := do
   ok self
 
 /-- Trait implementation: [vfh_math_core::types::{impl core::clone::Clone for vfh_math_core::types::Dependency}]
-    Source: 'src/types.rs', lines 58:9-58:14 -/
+    Source: 'src/types.rs', lines 62:9-62:14 -/
 @[reducible]
 def types.Dependency.Insts.CoreCloneClone : core.clone.Clone types.Dependency
   := {
@@ -1349,33 +2743,438 @@ def processing_mode.select_processing_mode
       else ok { mode, reason, dependency_count := n }
   else ok { mode, reason, dependency_count := n }
 
+/-- [vfh_math_core::qualification::MIN_JOBS_FOR_RATE]
+    Source: 'src/qualification.rs', lines 16:0-16:37
+    Visibility: public -/
+@[global_simps, irreducible]
+def qualification.MIN_JOBS_FOR_RATE : Std.U32 := 3#u32
+
+/-- [vfh_math_core::qualification::REJECT_FLOOR_DEN]
+    Source: 'src/qualification.rs', lines 18:0-18:37
+    Visibility: public -/
+@[global_simps, irreducible]
+def qualification.REJECT_FLOOR_DEN : Std.U32 := 20#u32
+
+/-- [vfh_math_core::qualification::PUBLISH_FLOOR_NUM]
+    Source: 'src/qualification.rs', lines 20:0-20:37
+    Visibility: public -/
+@[global_simps, irreducible]
+def qualification.PUBLISH_FLOOR_NUM : Std.U16 := 1#u16
+
+/-- [vfh_math_core::qualification::PUBLISH_FLOOR_DEN]
+    Source: 'src/qualification.rs', lines 21:0-21:37
+    Visibility: public -/
+@[global_simps, irreducible]
+def qualification.PUBLISH_FLOOR_DEN : Std.U16 := 5#u16
+
+/-- [vfh_math_core::qualification::WILSON_Z_SQ_NUM]
+    Source: 'src/qualification.rs', lines 23:0-23:38
+    Visibility: public -/
+@[global_simps, irreducible]
+def qualification.WILSON_Z_SQ_NUM : Std.U16 := 2401#u16
+
+/-- [vfh_math_core::qualification::WILSON_Z_SQ_DEN]
+    Source: 'src/qualification.rs', lines 24:0-24:37
+    Visibility: public -/
+@[global_simps, irreducible]
+def qualification.WILSON_Z_SQ_DEN : Std.U16 := 625#u16
+
+/-- [vfh_math_core::qualification::JEV_MIN_CONFIDENCE_PERMILLE]
+    Source: 'src/qualification.rs', lines 26:0-26:49
+    Visibility: public -/
+@[global_simps, irreducible]
+def qualification.JEV_MIN_CONFIDENCE_PERMILLE : Std.U32 := 700#u32
+
+/-- [vfh_math_core::qualification::wilson_lower_at_least]:
+    Source: 'src/qualification.rs', lines 31:0-44:1
+    Visibility: public -/
+def qualification.wilson_lower_at_least
+  (s : Std.U32) (n : Std.U32) (a : Std.U16) (b : Std.U16) (c : Std.U16)
+  (d : Std.U16) :
+  Result Bool
+  := do
+  if n = 0#u32
+  then ok false
+  else
+    if s > n
+    then ok false
+    else
+      if b = 0#u16
+      then ok false
+      else
+        if a >= b
+        then ok false
+        else
+          if d = 0#u16
+          then ok false
+          else
+            let i ← lift (UScalar.cast .U128 s)
+            let i1 ← lift (UScalar.cast .U128 b)
+            let sb ← i * i1
+            let i2 ← lift (UScalar.cast .U128 n)
+            let i3 ← lift (UScalar.cast .U128 a)
+            let na ← i2 * i3
+            if sb < na
+            then ok false
+            else
+              let diff ← sb - na
+              let i4 ← lift (UScalar.cast .U128 d)
+              let i5 ← diff * diff
+              let lhs ← i4 * i5
+              let i6 ← lift (UScalar.cast .U128 c)
+              let i7 ← lift (UScalar.cast .U128 n)
+              let i8 ← i6 * i7
+              let i9 ← lift (UScalar.cast .U128 a)
+              let i10 ← i8 * i9
+              let i11 ← b - a
+              let i12 ← lift (UScalar.cast .U128 i11)
+              let rhs ← i10 * i12
+              ok (lhs >= rhs)
+
+/-- [vfh_math_core::qualification::{impl core::clone::Clone for vfh_math_core::qualification::PublishAction}::clone]:
+    Source: 'src/qualification.rs', lines 46:9-46:14
+    Visibility: public -/
+def qualification.PublishAction.Insts.CoreCloneClone.clone
+  (self : qualification.PublishAction) :
+  Result qualification.PublishAction
+  := do
+  ok self
+
+/-- Trait implementation: [vfh_math_core::qualification::{impl core::clone::Clone for vfh_math_core::qualification::PublishAction}]
+    Source: 'src/qualification.rs', lines 46:9-46:14 -/
+@[reducible]
+def qualification.PublishAction.Insts.CoreCloneClone : core.clone.Clone
+  qualification.PublishAction := {
+  clone := qualification.PublishAction.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [vfh_math_core::qualification::{impl core::marker::Copy for vfh_math_core::qualification::PublishAction}]
+    Source: 'src/qualification.rs', lines 46:16-46:20 -/
+@[reducible]
+def qualification.PublishAction.Insts.CoreMarkerCopy : core.marker.Copy
+  qualification.PublishAction := {
+  cloneInst := qualification.PublishAction.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [vfh_math_core::qualification::{impl core::marker::StructuralPartialEq for vfh_math_core::qualification::PublishAction}]
+    Source: 'src/qualification.rs', lines 46:22-46:31 -/
+@[reducible]
+def qualification.PublishAction.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq qualification.PublishAction := {
+}
+
+/-- [vfh_math_core::qualification::{impl core::cmp::PartialEq<vfh_math_core::qualification::PublishAction> for vfh_math_core::qualification::PublishAction}::eq]:
+    Source: 'src/qualification.rs', lines 46:22-46:31
+    Visibility: public -/
+def qualification.PublishAction.Insts.CoreCmpPartialEqPublishAction.eq
+  (self : qualification.PublishAction) (other : qualification.PublishAction) :
+  Result Bool
+  := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [vfh_math_core::qualification::{impl core::cmp::PartialEq<vfh_math_core::qualification::PublishAction> for vfh_math_core::qualification::PublishAction}]
+    Source: 'src/qualification.rs', lines 46:22-46:31 -/
+@[reducible]
+impl_def qualification.PublishAction.Insts.CoreCmpPartialEqPublishAction :
+  core.cmp.PartialEq qualification.PublishAction qualification.PublishAction
+  := {
+  eq := qualification.PublishAction.Insts.CoreCmpPartialEqPublishAction.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    qualification.PublishAction.Insts.CoreCmpPartialEqPublishAction
+}
+
+/-- Trait implementation: [vfh_math_core::qualification::{impl core::cmp::Eq for vfh_math_core::qualification::PublishAction}]
+    Source: 'src/qualification.rs', lines 46:33-46:35 -/
+@[reducible]
+impl_def qualification.PublishAction.Insts.CoreCmpEq : core.cmp.Eq
+  qualification.PublishAction := {
+  partialEqInst :=
+    qualification.PublishAction.Insts.CoreCmpPartialEqPublishAction
+  assert_fields_are_eq := core.cmp.Eq.assert_fields_are_eq.default
+    qualification.PublishAction.Insts.CoreCmpEq
+}
+
+/-- [vfh_math_core::qualification::{impl core::clone::Clone for vfh_math_core::qualification::JevChoice}::clone]:
+    Source: 'src/qualification.rs', lines 54:9-54:14
+    Visibility: public -/
+def qualification.JevChoice.Insts.CoreCloneClone.clone
+  (self : qualification.JevChoice) : Result qualification.JevChoice := do
+  ok self
+
+/-- Trait implementation: [vfh_math_core::qualification::{impl core::clone::Clone for vfh_math_core::qualification::JevChoice}]
+    Source: 'src/qualification.rs', lines 54:9-54:14 -/
+@[reducible]
+def qualification.JevChoice.Insts.CoreCloneClone : core.clone.Clone
+  qualification.JevChoice := {
+  clone := qualification.JevChoice.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [vfh_math_core::qualification::{impl core::marker::Copy for vfh_math_core::qualification::JevChoice}]
+    Source: 'src/qualification.rs', lines 54:16-54:20 -/
+@[reducible]
+def qualification.JevChoice.Insts.CoreMarkerCopy : core.marker.Copy
+  qualification.JevChoice := {
+  cloneInst := qualification.JevChoice.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [vfh_math_core::qualification::{impl core::marker::StructuralPartialEq for vfh_math_core::qualification::JevChoice}]
+    Source: 'src/qualification.rs', lines 54:22-54:31 -/
+@[reducible]
+def qualification.JevChoice.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq qualification.JevChoice := {
+}
+
+/-- [vfh_math_core::qualification::{impl core::cmp::PartialEq<vfh_math_core::qualification::JevChoice> for vfh_math_core::qualification::JevChoice}::eq]:
+    Source: 'src/qualification.rs', lines 54:22-54:31
+    Visibility: public -/
+def qualification.JevChoice.Insts.CoreCmpPartialEqJevChoice.eq
+  (self : qualification.JevChoice) (other : qualification.JevChoice) :
+  Result Bool
+  := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [vfh_math_core::qualification::{impl core::cmp::PartialEq<vfh_math_core::qualification::JevChoice> for vfh_math_core::qualification::JevChoice}]
+    Source: 'src/qualification.rs', lines 54:22-54:31 -/
+@[reducible]
+impl_def qualification.JevChoice.Insts.CoreCmpPartialEqJevChoice :
+  core.cmp.PartialEq qualification.JevChoice qualification.JevChoice := {
+  eq := qualification.JevChoice.Insts.CoreCmpPartialEqJevChoice.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    qualification.JevChoice.Insts.CoreCmpPartialEqJevChoice
+}
+
+/-- Trait implementation: [vfh_math_core::qualification::{impl core::cmp::Eq for vfh_math_core::qualification::JevChoice}]
+    Source: 'src/qualification.rs', lines 54:33-54:35 -/
+@[reducible]
+impl_def qualification.JevChoice.Insts.CoreCmpEq : core.cmp.Eq
+  qualification.JevChoice := {
+  partialEqInst := qualification.JevChoice.Insts.CoreCmpPartialEqJevChoice
+  assert_fields_are_eq := core.cmp.Eq.assert_fields_are_eq.default
+    qualification.JevChoice.Insts.CoreCmpEq
+}
+
+/-- [vfh_math_core::qualification::math_cleared]:
+    Source: 'src/qualification.rs', lines 63:0-66:1
+    Visibility: public -/
+def qualification.math_cleared
+  (qualified : Std.U32) (total : Std.U32) : Result Bool := do
+  let s ← if qualified <= total
+            then ok qualified
+            else ok total
+  qualification.wilson_lower_at_least s total qualification.PUBLISH_FLOOR_NUM
+    qualification.PUBLISH_FLOOR_DEN qualification.WILSON_Z_SQ_NUM
+    qualification.WILSON_Z_SQ_DEN
+
+/-- [vfh_math_core::qualification::jev_may_decide]:
+    Source: 'src/qualification.rs', lines 70:0-72:1
+    Visibility: public -/
+def qualification.jev_may_decide
+  (cleared : Bool) (jev_confidence_permille : Std.U32) : Result Bool := do
+  if cleared
+  then ok false
+  else
+    ok (jev_confidence_permille >= qualification.JEV_MIN_CONFIDENCE_PERMILLE)
+
+/-- [vfh_math_core::qualification::decide_publish_action]:
+    Source: 'src/qualification.rs', lines 75:0-106:1
+    Visibility: public -/
+def qualification.decide_publish_action
+  (opt_out : Bool) (qualified : Std.U32) (total : Std.U32)
+  (jev : Option qualification.JevChoice) (jev_confidence_permille : Std.U32) :
+  Result qualification.PublishAction
+  := do
+  if opt_out
+  then ok qualification.PublishAction.Reject
+  else
+    if qualified = 0#u32
+    then ok qualification.PublishAction.Hold
+    else
+      if total < qualification.MIN_JOBS_FOR_RATE
+      then ok qualification.PublishAction.Hold
+      else
+        let i ← lift (UScalar.cast .U64 qualified)
+        let i1 ← lift (UScalar.cast .U64 qualification.REJECT_FLOOR_DEN)
+        let i2 ← i * i1
+        let i3 ← lift (UScalar.cast .U64 total)
+        if i2 < i3
+        then ok qualification.PublishAction.Reject
+        else
+          let cleared ← qualification.math_cleared qualified total
+          if cleared
+          then ok qualification.PublishAction.Publish
+          else
+            let b ←
+              qualification.jev_may_decide cleared jev_confidence_permille
+            if b
+            then
+              match jev with
+              | none => ok qualification.PublishAction.Hold
+              | some jc =>
+                match jc with
+                | qualification.JevChoice.Admit =>
+                  ok qualification.PublishAction.Publish
+                | qualification.JevChoice.Shadow =>
+                  ok qualification.PublishAction.Hold
+                | qualification.JevChoice.Reject =>
+                  ok qualification.PublishAction.Reject
+            else ok qualification.PublishAction.Hold
+
+/-- [vfh_math_core::queue::U64_MAX]
+    Source: 'src/queue.rs', lines 9:0-9:52
+    Visibility: public -/
+@[global_simps, irreducible]
+def queue.U64_MAX : Std.U64 := 18446744073709551615#u64
+
+/-- [vfh_math_core::queue::MAX_DUE_WORK_PER_EPOCH]
+    Source: 'src/queue.rs', lines 11:0-11:44
+    Visibility: public -/
+@[global_simps, irreducible]
+def queue.MAX_DUE_WORK_PER_EPOCH : Std.U64 := 200#u64
+
+/-- [vfh_math_core::queue::next_queue_depth]:
+    Source: 'src/queue.rs', lines 15:0-25:1
+    Visibility: public -/
+def queue.next_queue_depth
+  (current : Std.U64) (arrivals : Std.U64) (completions : Std.U64) :
+  Result (Option Std.U64)
+  := do
+  let i ← queue.U64_MAX - current
+  if arrivals > i
+  then ok none
+  else
+    let total ← current + arrivals
+    if completions >= total
+    then ok (some 0#u64)
+    else let i1 ← total - completions
+         ok (some i1)
+
+/-- [vfh_math_core::queue::{impl core::clone::Clone for vfh_math_core::queue::QueueStability}::clone]:
+    Source: 'src/queue.rs', lines 27:9-27:14
+    Visibility: public -/
+def queue.QueueStability.Insts.CoreCloneClone.clone
+  (self : queue.QueueStability) : Result queue.QueueStability := do
+  ok self
+
+/-- Trait implementation: [vfh_math_core::queue::{impl core::clone::Clone for vfh_math_core::queue::QueueStability}]
+    Source: 'src/queue.rs', lines 27:9-27:14 -/
+@[reducible]
+def queue.QueueStability.Insts.CoreCloneClone : core.clone.Clone
+  queue.QueueStability := {
+  clone := queue.QueueStability.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [vfh_math_core::queue::{impl core::marker::Copy for vfh_math_core::queue::QueueStability}]
+    Source: 'src/queue.rs', lines 27:16-27:20 -/
+@[reducible]
+def queue.QueueStability.Insts.CoreMarkerCopy : core.marker.Copy
+  queue.QueueStability := {
+  cloneInst := queue.QueueStability.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [vfh_math_core::queue::{impl core::marker::StructuralPartialEq for vfh_math_core::queue::QueueStability}]
+    Source: 'src/queue.rs', lines 27:22-27:31 -/
+@[reducible]
+def queue.QueueStability.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq queue.QueueStability := {
+}
+
+/-- [vfh_math_core::queue::{impl core::cmp::PartialEq<vfh_math_core::queue::QueueStability> for vfh_math_core::queue::QueueStability}::eq]:
+    Source: 'src/queue.rs', lines 27:22-27:31
+    Visibility: public -/
+def queue.QueueStability.Insts.CoreCmpPartialEqQueueStability.eq
+  (self : queue.QueueStability) (other : queue.QueueStability) :
+  Result Bool
+  := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [vfh_math_core::queue::{impl core::cmp::PartialEq<vfh_math_core::queue::QueueStability> for vfh_math_core::queue::QueueStability}]
+    Source: 'src/queue.rs', lines 27:22-27:31 -/
+@[reducible]
+impl_def queue.QueueStability.Insts.CoreCmpPartialEqQueueStability :
+  core.cmp.PartialEq queue.QueueStability queue.QueueStability := {
+  eq := queue.QueueStability.Insts.CoreCmpPartialEqQueueStability.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    queue.QueueStability.Insts.CoreCmpPartialEqQueueStability
+}
+
+/-- Trait implementation: [vfh_math_core::queue::{impl core::cmp::Eq for vfh_math_core::queue::QueueStability}]
+    Source: 'src/queue.rs', lines 27:33-27:35 -/
+@[reducible]
+impl_def queue.QueueStability.Insts.CoreCmpEq : core.cmp.Eq
+  queue.QueueStability := {
+  partialEqInst := queue.QueueStability.Insts.CoreCmpPartialEqQueueStability
+  assert_fields_are_eq := core.cmp.Eq.assert_fields_are_eq.default
+    queue.QueueStability.Insts.CoreCmpEq
+}
+
+/-- [vfh_math_core::queue::queue_stability]:
+    Source: 'src/queue.rs', lines 36:0-44:1
+    Visibility: public -/
+def queue.queue_stability
+  (arrival_rate : Std.U64) (service_rate : Std.U64) :
+  Result queue.QueueStability
+  := do
+  if arrival_rate = 0#u64
+  then
+    if service_rate = 0#u64
+    then ok queue.QueueStability.Unknown
+    else
+      if service_rate > arrival_rate
+      then ok queue.QueueStability.Stable
+      else ok queue.QueueStability.Unstable
+  else
+    if service_rate > arrival_rate
+    then ok queue.QueueStability.Stable
+    else ok queue.QueueStability.Unstable
+
+/-- [vfh_math_core::queue::bounded_admission]:
+    Source: 'src/queue.rs', lines 47:0-53:1
+    Visibility: public -/
+def queue.bounded_admission
+  (due : Std.U64) (cap : Std.U64) : Result Std.U64 := do
+  if due <= cap
+  then ok due
+  else ok cap
+
 /-- [vfh_math_core::types::WAVE1_CONTRACT_VERSION]
     Source: 'src/types.rs', lines 8:0-8:42
     Visibility: public -/
 @[global_simps, irreducible]
 def types.WAVE1_CONTRACT_VERSION : Std.U32 := 1#u32
 
+/-- [vfh_math_core::types::WAVE2_CONTRACT_VERSION]
+    Source: 'src/types.rs', lines 12:0-12:42
+    Visibility: public -/
+@[global_simps, irreducible]
+def types.WAVE2_CONTRACT_VERSION : Std.U32 := 2#u32
+
 /-- [vfh_math_core::types::CONTENT_HASH_VERSION_V1]
-    Source: 'src/types.rs', lines 13:0-13:59
+    Source: 'src/types.rs', lines 17:0-17:59
     Visibility: public -/
 @[global_simps, irreducible]
 def types.CONTENT_HASH_VERSION_V1 : Str := toStr "contentHash@v1"
 
 /-- [vfh_math_core::types::CONTENT_HASH_VERSION_V2]
-    Source: 'src/types.rs', lines 14:0-14:59
+    Source: 'src/types.rs', lines 18:0-18:59
     Visibility: public -/
 @[global_simps, irreducible]
 def types.CONTENT_HASH_VERSION_V2 : Str := toStr "contentHash@v2"
 
 /-- [vfh_math_core::types::{impl core::clone::Clone for vfh_math_core::types::ContentHashVersion}::clone]:
-    Source: 'src/types.rs', lines 16:9-16:14
+    Source: 'src/types.rs', lines 20:9-20:14
     Visibility: public -/
 def types.ContentHashVersion.Insts.CoreCloneClone.clone
   (self : types.ContentHashVersion) : Result types.ContentHashVersion := do
   ok self
 
 /-- Trait implementation: [vfh_math_core::types::{impl core::clone::Clone for vfh_math_core::types::ContentHashVersion}]
-    Source: 'src/types.rs', lines 16:9-16:14 -/
+    Source: 'src/types.rs', lines 20:9-20:14 -/
 @[reducible]
 def types.ContentHashVersion.Insts.CoreCloneClone : core.clone.Clone
   types.ContentHashVersion := {
@@ -1383,7 +3182,7 @@ def types.ContentHashVersion.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [vfh_math_core::types::{impl core::marker::Copy for vfh_math_core::types::ContentHashVersion}]
-    Source: 'src/types.rs', lines 16:16-16:20 -/
+    Source: 'src/types.rs', lines 20:16-20:20 -/
 @[reducible]
 def types.ContentHashVersion.Insts.CoreMarkerCopy : core.marker.Copy
   types.ContentHashVersion := {
@@ -1391,14 +3190,14 @@ def types.ContentHashVersion.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [vfh_math_core::types::{impl core::marker::StructuralPartialEq for vfh_math_core::types::ContentHashVersion}]
-    Source: 'src/types.rs', lines 16:22-16:31 -/
+    Source: 'src/types.rs', lines 20:22-20:31 -/
 @[reducible]
 def types.ContentHashVersion.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq types.ContentHashVersion := {
 }
 
 /-- Trait implementation: [vfh_math_core::types::{impl core::cmp::PartialEq<vfh_math_core::types::ContentHashVersion> for vfh_math_core::types::ContentHashVersion}]
-    Source: 'src/types.rs', lines 16:22-16:31 -/
+    Source: 'src/types.rs', lines 20:22-20:31 -/
 @[reducible]
 impl_def types.ContentHashVersion.Insts.CoreCmpPartialEqContentHashVersion :
   core.cmp.PartialEq types.ContentHashVersion types.ContentHashVersion := {
@@ -1408,7 +3207,7 @@ impl_def types.ContentHashVersion.Insts.CoreCmpPartialEqContentHashVersion :
 }
 
 /-- Trait implementation: [vfh_math_core::types::{impl core::cmp::Eq for vfh_math_core::types::ContentHashVersion}]
-    Source: 'src/types.rs', lines 16:33-16:35 -/
+    Source: 'src/types.rs', lines 20:33-20:35 -/
 @[reducible]
 impl_def types.ContentHashVersion.Insts.CoreCmpEq : core.cmp.Eq
   types.ContentHashVersion := {
@@ -1419,7 +3218,7 @@ impl_def types.ContentHashVersion.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [vfh_math_core::types::{vfh_math_core::types::ContentHashVersion}::tag]:
-    Source: 'src/types.rs', lines 24:4-29:5
+    Source: 'src/types.rs', lines 28:4-33:5
     Visibility: public -/
 def types.ContentHashVersion.tag
   (self : types.ContentHashVersion) : Result Str := do
@@ -1428,14 +3227,14 @@ def types.ContentHashVersion.tag
   | types.ContentHashVersion.V2 => ok types.CONTENT_HASH_VERSION_V2
 
 /-- [vfh_math_core::types::{impl core::clone::Clone for vfh_math_core::types::VersionDeps<'a>}::clone]:
-    Source: 'src/types.rs', lines 34:9-34:14
+    Source: 'src/types.rs', lines 38:9-38:14
     Visibility: public -/
 def types.VersionDeps.Insts.CoreCloneClone.clone
   (self : types.VersionDeps) : Result types.VersionDeps := do
   ok self
 
 /-- Trait implementation: [vfh_math_core::types::{impl core::clone::Clone for vfh_math_core::types::VersionDeps<'a>}]
-    Source: 'src/types.rs', lines 34:9-34:14 -/
+    Source: 'src/types.rs', lines 38:9-38:14 -/
 @[reducible]
 def types.VersionDeps.Insts.CoreCloneClone : core.clone.Clone types.VersionDeps
   := {
@@ -1443,7 +3242,7 @@ def types.VersionDeps.Insts.CoreCloneClone : core.clone.Clone types.VersionDeps
 }
 
 /-- Trait implementation: [vfh_math_core::types::{impl core::marker::Copy for vfh_math_core::types::VersionDeps<'a>}]
-    Source: 'src/types.rs', lines 34:16-34:20 -/
+    Source: 'src/types.rs', lines 38:16-38:20 -/
 @[reducible]
 def types.VersionDeps.Insts.CoreMarkerCopy : core.marker.Copy types.VersionDeps
   := {
@@ -1451,14 +3250,14 @@ def types.VersionDeps.Insts.CoreMarkerCopy : core.marker.Copy types.VersionDeps
 }
 
 /-- Trait implementation: [vfh_math_core::types::{impl core::marker::StructuralPartialEq for vfh_math_core::types::VersionDeps<'a>}]
-    Source: 'src/types.rs', lines 34:22-34:31 -/
+    Source: 'src/types.rs', lines 38:22-38:31 -/
 @[reducible]
 def types.VersionDeps.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq types.VersionDeps := {
 }
 
 /-- [vfh_math_core::types::{impl core::cmp::PartialEq<vfh_math_core::types::VersionDeps<'a>> for vfh_math_core::types::VersionDeps<'a>}::eq]:
-    Source: 'src/types.rs', lines 34:22-34:31
+    Source: 'src/types.rs', lines 38:22-38:31
     Visibility: public -/
 def types.VersionDeps.Insts.CoreCmpPartialEqVersionDeps.eq
   (self : types.VersionDeps) (other : types.VersionDeps) : Result Bool := do
@@ -1500,7 +3299,7 @@ def types.VersionDeps.Insts.CoreCmpPartialEqVersionDeps.eq
   else ok false
 
 /-- Trait implementation: [vfh_math_core::types::{impl core::cmp::PartialEq<vfh_math_core::types::VersionDeps<'a>> for vfh_math_core::types::VersionDeps<'a>}]
-    Source: 'src/types.rs', lines 34:22-34:31 -/
+    Source: 'src/types.rs', lines 38:22-38:31 -/
 @[reducible]
 impl_def types.VersionDeps.Insts.CoreCmpPartialEqVersionDeps :
   core.cmp.PartialEq types.VersionDeps types.VersionDeps := {
@@ -1510,14 +3309,14 @@ impl_def types.VersionDeps.Insts.CoreCmpPartialEqVersionDeps :
 }
 
 /-- [vfh_math_core::types::{impl core::cmp::Eq for vfh_math_core::types::VersionDeps<'a>}::assert_fields_are_eq]:
-    Source: 'src/types.rs', lines 34:33-34:35
+    Source: 'src/types.rs', lines 38:33-38:35
     Visibility: public -/
 def types.VersionDeps.Insts.CoreCmpEq.assert_fields_are_eq
   (self : types.VersionDeps) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [vfh_math_core::types::{impl core::cmp::Eq for vfh_math_core::types::VersionDeps<'a>}]
-    Source: 'src/types.rs', lines 34:33-34:35 -/
+    Source: 'src/types.rs', lines 38:33-38:35 -/
 @[reducible]
 def types.VersionDeps.Insts.CoreCmpEq : core.cmp.Eq types.VersionDeps := {
   partialEqInst := types.VersionDeps.Insts.CoreCmpPartialEqVersionDeps
@@ -1526,14 +3325,14 @@ def types.VersionDeps.Insts.CoreCmpEq : core.cmp.Eq types.VersionDeps := {
 }
 
 /-- [vfh_math_core::types::{impl core::clone::Clone for vfh_math_core::types::MaterialDigests<'a>}::clone]:
-    Source: 'src/types.rs', lines 47:9-47:14
+    Source: 'src/types.rs', lines 51:9-51:14
     Visibility: public -/
 def types.MaterialDigests.Insts.CoreCloneClone.clone
   (self : types.MaterialDigests) : Result types.MaterialDigests := do
   ok self
 
 /-- Trait implementation: [vfh_math_core::types::{impl core::clone::Clone for vfh_math_core::types::MaterialDigests<'a>}]
-    Source: 'src/types.rs', lines 47:9-47:14 -/
+    Source: 'src/types.rs', lines 51:9-51:14 -/
 @[reducible]
 def types.MaterialDigests.Insts.CoreCloneClone : core.clone.Clone
   types.MaterialDigests := {
@@ -1541,7 +3340,7 @@ def types.MaterialDigests.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [vfh_math_core::types::{impl core::marker::Copy for vfh_math_core::types::MaterialDigests<'a>}]
-    Source: 'src/types.rs', lines 47:16-47:20 -/
+    Source: 'src/types.rs', lines 51:16-51:20 -/
 @[reducible]
 def types.MaterialDigests.Insts.CoreMarkerCopy : core.marker.Copy
   types.MaterialDigests := {
@@ -1549,14 +3348,14 @@ def types.MaterialDigests.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [vfh_math_core::types::{impl core::marker::StructuralPartialEq for vfh_math_core::types::MaterialDigests<'a>}]
-    Source: 'src/types.rs', lines 47:22-47:31 -/
+    Source: 'src/types.rs', lines 51:22-51:31 -/
 @[reducible]
 def types.MaterialDigests.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq types.MaterialDigests := {
 }
 
 /-- [vfh_math_core::types::{impl core::cmp::PartialEq<vfh_math_core::types::MaterialDigests<'a>> for vfh_math_core::types::MaterialDigests<'a>}::eq]:
-    Source: 'src/types.rs', lines 47:22-47:31
+    Source: 'src/types.rs', lines 51:22-51:31
     Visibility: public -/
 def types.MaterialDigests.Insts.CoreCmpPartialEqMaterialDigests.eq
   (self : types.MaterialDigests) (other : types.MaterialDigests) :
@@ -1582,7 +3381,7 @@ def types.MaterialDigests.Insts.CoreCmpPartialEqMaterialDigests.eq
   else ok false
 
 /-- Trait implementation: [vfh_math_core::types::{impl core::cmp::PartialEq<vfh_math_core::types::MaterialDigests<'a>> for vfh_math_core::types::MaterialDigests<'a>}]
-    Source: 'src/types.rs', lines 47:22-47:31 -/
+    Source: 'src/types.rs', lines 51:22-51:31 -/
 @[reducible]
 impl_def types.MaterialDigests.Insts.CoreCmpPartialEqMaterialDigests :
   core.cmp.PartialEq types.MaterialDigests types.MaterialDigests := {
@@ -1592,14 +3391,14 @@ impl_def types.MaterialDigests.Insts.CoreCmpPartialEqMaterialDigests :
 }
 
 /-- [vfh_math_core::types::{impl core::cmp::Eq for vfh_math_core::types::MaterialDigests<'a>}::assert_fields_are_eq]:
-    Source: 'src/types.rs', lines 47:33-47:35
+    Source: 'src/types.rs', lines 51:33-51:35
     Visibility: public -/
 def types.MaterialDigests.Insts.CoreCmpEq.assert_fields_are_eq
   (self : types.MaterialDigests) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [vfh_math_core::types::{impl core::cmp::Eq for vfh_math_core::types::MaterialDigests<'a>}]
-    Source: 'src/types.rs', lines 47:33-47:35 -/
+    Source: 'src/types.rs', lines 51:33-51:35 -/
 @[reducible]
 def types.MaterialDigests.Insts.CoreCmpEq : core.cmp.Eq types.MaterialDigests
   := {
@@ -1609,7 +3408,7 @@ def types.MaterialDigests.Insts.CoreCmpEq : core.cmp.Eq types.MaterialDigests
 }
 
 /-- Trait implementation: [vfh_math_core::types::{impl core::marker::Copy for vfh_math_core::types::Dependency}]
-    Source: 'src/types.rs', lines 58:16-58:20 -/
+    Source: 'src/types.rs', lines 62:16-62:20 -/
 @[reducible]
 def types.Dependency.Insts.CoreMarkerCopy : core.marker.Copy types.Dependency
   := {
@@ -1617,14 +3416,14 @@ def types.Dependency.Insts.CoreMarkerCopy : core.marker.Copy types.Dependency
 }
 
 /-- Trait implementation: [vfh_math_core::types::{impl core::marker::StructuralPartialEq for vfh_math_core::types::Dependency}]
-    Source: 'src/types.rs', lines 58:22-58:31 -/
+    Source: 'src/types.rs', lines 62:22-62:31 -/
 @[reducible]
 def types.Dependency.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq types.Dependency := {
 }
 
 /-- [vfh_math_core::types::{impl core::cmp::PartialEq<vfh_math_core::types::Dependency> for vfh_math_core::types::Dependency}::eq]:
-    Source: 'src/types.rs', lines 58:22-58:31
+    Source: 'src/types.rs', lines 62:22-62:31
     Visibility: public -/
 def types.Dependency.Insts.CoreCmpPartialEqDependency.eq
   (self : types.Dependency) (other : types.Dependency) : Result Bool := do
@@ -1633,7 +3432,7 @@ def types.Dependency.Insts.CoreCmpPartialEqDependency.eq
   ok (self1 = other1)
 
 /-- Trait implementation: [vfh_math_core::types::{impl core::cmp::PartialEq<vfh_math_core::types::Dependency> for vfh_math_core::types::Dependency}]
-    Source: 'src/types.rs', lines 58:22-58:31 -/
+    Source: 'src/types.rs', lines 62:22-62:31 -/
 @[reducible]
 impl_def types.Dependency.Insts.CoreCmpPartialEqDependency : core.cmp.PartialEq
   types.Dependency types.Dependency := {
@@ -1643,7 +3442,7 @@ impl_def types.Dependency.Insts.CoreCmpPartialEqDependency : core.cmp.PartialEq
 }
 
 /-- Trait implementation: [vfh_math_core::types::{impl core::cmp::Eq for vfh_math_core::types::Dependency}]
-    Source: 'src/types.rs', lines 58:33-58:35 -/
+    Source: 'src/types.rs', lines 62:33-62:35 -/
 @[reducible]
 impl_def types.Dependency.Insts.CoreCmpEq : core.cmp.Eq types.Dependency := {
   partialEqInst := types.Dependency.Insts.CoreCmpPartialEqDependency
@@ -1652,7 +3451,7 @@ impl_def types.Dependency.Insts.CoreCmpEq : core.cmp.Eq types.Dependency := {
 }
 
 /-- [vfh_math_core::types::CURRENT_VERSIONS]
-    Source: 'src/types.rs', lines 75:0-83:2
+    Source: 'src/types.rs', lines 79:0-87:2
     Visibility: public -/
 @[global_simps, irreducible]
 def types.CURRENT_VERSIONS : types.VersionDeps :=

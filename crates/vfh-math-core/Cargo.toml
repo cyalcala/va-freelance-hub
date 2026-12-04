@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 license = "UNLICENSED"
 publish = false
-description = "Pure MATH-00 / MATH-09 / MATH-10 core for VA Freelance Hub. Zero I/O, no unsafe, Aeneas-friendly subset."
+description = "Pure MATH-00..MATH-13 core for VA Freelance Hub. Zero I/O, no unsafe, Aeneas-friendly subset."
 readme = false
 
 [lib]
@@ -15,3 +15,6 @@ path = "src/lib.rs"
 
 [package.metadata.charon]
 # Used by: charon cargo --preset=aeneas
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
