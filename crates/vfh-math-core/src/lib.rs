@@ -3,6 +3,7 @@
 //!
 //! - [`types`]: MATH-00 shared types and version tags
 //! - [`allocation`]: MATH-01 deterministic allocation baseline (sweep bound, exact budget split)
+//! - [`allocator`]: SSAE-10 deterministic constrained allocator kernel (advisory)
 //! - [`queue`]: MATH-02 queue conservation, stability and bounded admission
 //! - [`coverage`]: MATH-03 exact marginal coverage and exact gain/cost preference
 //! - [`polling`]: MATH-04 Retry-After host backoff and bounded cadence envelope
@@ -20,6 +21,7 @@
 //! or change stored `contentHash@v1` rows.
 
 pub mod allocation;
+pub mod allocator;
 pub mod amdahl;
 pub mod calendar;
 pub mod concentration;

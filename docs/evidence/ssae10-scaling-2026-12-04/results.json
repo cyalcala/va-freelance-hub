@@ -1,0 +1,36 @@
+{
+  "generatedBy": "packages/scraper/ssae10-allocator.bench.test.ts",
+  "runtime": "bun",
+  "version": "1.4.4",
+  "nodeVersion": "v26.3.0",
+  "results": [
+    {
+      "n": 1000,
+      "sortMs": 0.47,
+      "allocateMs": 0.51,
+      "heapDeltaMB": 0.156,
+      "selected": 26
+    },
+    {
+      "n": 10000,
+      "sortMs": 0.756,
+      "allocateMs": 0.493,
+      "heapDeltaMB": 1.078,
+      "selected": 26
+    },
+    {
+      "n": 100000,
+      "sortMs": 6.51,
+      "allocateMs": 2.164,
+      "heapDeltaMB": 5.082,
+      "selected": 50
+    },
+    {
+      "n": 1000000,
+      "sortMs": 76.947,
+      "allocateMs": 30.134,
+      "heapDeltaMB": 62.22,
+      "selected": 501
+    }
+  ]
+}

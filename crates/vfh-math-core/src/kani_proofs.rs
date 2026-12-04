@@ -435,3 +435,49 @@ fn k13_amdahl_bounds_small() {
         }
     }
 }
+
+// ---------- SSAE-10 constrained allocator ----------
+
+#[cfg(kani)]
+fn any_res() -> crate::allocator::Resources {
+    crate::allocator::Resources {
+        requests: kani::any::<u8>() as u64,
+        rows_read: kani::any::<u8>() as u64,
+        rows_written: kani::any(),
+        ai_units: kani::any(),
+    }
+}
+
+#[kani::proof]
+#[kani::unwind(5)]
+#[kani::solver(cadical)]
+fn k10_allocator_budget_caps_and_hard_gate() {
+    use crate::allocator::{add_resources, allocate, Candidate};
+    let mut cands = [Candidate { id: 0, score: 0, host: 0, feasible: false, cost: any_res() }; 3];
+    for i in 0..3 {
+        cands[i] = Candidate { id: kani::any(), score: kani::any(), host: kani::any::<u8>() as u32 % 2,
+            feasible: kani::any(), cost: any_res() };
+    }
+    let budget = any_res();
+    let k_max: u32 = kani::any::<u8>() as u32 % 4;
+    let host_cap: u32 = kani::any::<u8>() as u32 % 3;
+    let mut hc = [kani::any::<u32>(); 2];
+    let mut sel = [kani::any::<bool>(); 3];
+    if let Some(count) = allocate(&cands, budget, k_max, host_cap, &mut hc, &mut sel) {
+        let mut used = crate::allocator::Resources { requests: 0, rows_read: 0, rows_written: 0, ai_units: 0 };
+        let mut n = 0u32;
+        let mut per = [0u32; 2];
+        for i in 0..3 {
+            if sel[i] {
+                assert!(cands[i].feasible);
+                used = add_resources(used, cands[i].cost);
+                n += 1;
+                per[cands[i].host as usize] += 1;
+            }
+        }
+        assert!(used.requests <= budget.requests && used.rows_read <= budget.rows_read
+            && used.rows_written <= budget.rows_written && used.ai_units <= budget.ai_units);
+        assert!(n == count && count <= k_max && per[0] <= host_cap && per[1] <= host_cap);
+        assert!(hc[0] == per[0] && hc[1] == per[1]);
+    }
+}

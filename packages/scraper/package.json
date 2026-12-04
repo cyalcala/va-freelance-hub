@@ -14,7 +14,8 @@
     "./portfolio-concentration": "./portfolio-concentration.ts",
     "./math08-concentration": "./math08-concentration.ts",
     "./math05-wilson": "./math05-wilson.ts",
-    "./math09-content-hash": "./math09-content-hash.ts"
+    "./math09-content-hash": "./math09-content-hash.ts",
+    "./ssae10-allocator": "./ssae10-allocator.ts"
   },
   "dependencies": {
     "@libsql/client": "0.18.0",
