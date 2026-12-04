@@ -70,8 +70,23 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # While the SEV-2 raw-publication fence is closed every real sync throws
+      # RAW_LAKE_PUBLICATION_BLOCKED (GCP syncs nothing either, so the gate
+      # always "takes over" and the run failed after a long wait). Skip cleanly.
+      - name: Raw lake publication fence
+        id: fence
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          bun scripts/gha/raw-publication-fence-probe.ts
+          if grep -q '^fenced=true$' "$GITHUB_OUTPUT"; then
+            echo "::notice title=Lake publish skipped::Raw lake publication is fenced (RAW_LAKE_PUBLICATION_BLOCKED in scripts/lake/sync-to-d1.ts); no GCP wait, no writes."
+            echo "### Lake publish fallback: skipped (raw publication fenced)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: GCP-primary fence (time window + health)
         id: gate
+        if: ${{ steps.fence.outputs.fenced != 'true' || inputs.discover == true }}
         timeout-minutes: 100
         env:
           FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force == true }}
@@ -106,7 +121,7 @@ jobs:
           bun run scripts/lake/domain-ats-discovery.ts --limit=25
 
       - name: Publish qualified rows (fallback takeover only)
-        if: ${{ steps.gate.outputs.proceed == 'true' }}
+        if: ${{ steps.gate.outputs.proceed == 'true' && steps.fence.outputs.fenced != 'true' }}
         timeout-minutes: 6
         env:
           TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
@@ -124,7 +139,7 @@ jobs:
           bun run lake:sync
 
       - name: Enroll published sources on the shadow clock (fallback takeover only)
-        if: ${{ steps.gate.outputs.proceed == 'true' }}
+        if: ${{ steps.gate.outputs.proceed == 'true' && steps.fence.outputs.fenced != 'true' }}
         timeout-minutes: 4
         env:
           TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}

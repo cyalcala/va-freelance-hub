@@ -22,9 +22,9 @@ test("lake publish is a fenced GCP fallback", () => {
   expect(yaml).not.toMatch(/secrets\.GCP_SA_KEY/);
 });
 
-test("every GCP-duplicating write step runs only on a fence takeover", () => {
+test("every GCP-duplicating write step runs only on a fence takeover while raw publication is open", () => {
   for (const name of ["Publish qualified rows", "Enroll published sources"]) {
-    expect(step(name)).toMatch(/if: \$\{\{ steps\.gate\.outputs\.proceed == 'true' \}\}/);
+    expect(step(name)).toMatch(/if: \$\{\{ steps\.gate\.outputs\.proceed == 'true' && steps\.fence\.outputs\.fenced != 'true' \}\}/);
   }
   expect(step("Publish qualified rows")).toMatch(/bun run lake:sync\b/);
   expect(yaml.indexOf("gcp-fallback-gate.ts")).toBeLessThan(yaml.indexOf("bun run lake:sync"));
@@ -39,4 +39,14 @@ test("GHA-only discovery is manual and still time-fenced", () => {
 test("manual force skips only the health check", () => {
   expect(yaml).toMatch(/force:\s*\n\s+description: "EMERGENCY: skip the GCP health check \(time fence still applies\)"/);
   expect(yaml).toMatch(/FORCE: \$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.force == true \}\}/);
+});
+
+test("a closed raw-publication fence skips the GCP wait instead of failing after it", () => {
+  const probe = step("Raw lake publication fence");
+  expect(probe).toMatch(/id: fence/);
+  expect(probe).toMatch(/bun scripts\/gha\/raw-publication-fence-probe\.ts/);
+  // The probe runs before the (up to 95-minute) gate, and the gate is skipped
+  // while fenced unless a manual discovery run needs its time window.
+  expect(yaml.indexOf("bun scripts/gha/raw-publication-fence-probe.ts")).toBeLessThan(yaml.indexOf("bun scripts/gha/gcp-fallback-gate.ts"));
+  expect(step("GCP-primary fence")).toMatch(/if: \$\{\{ steps\.fence\.outputs\.fenced != 'true' \|\| inputs\.discover == true \}\}/);
 });

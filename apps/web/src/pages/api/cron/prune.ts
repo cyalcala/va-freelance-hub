@@ -1,10 +1,11 @@
 import type { APIRoute } from "astro";
-import { getDb, opportunities, sourceFetchEvents } from "@va-hub/db";
-import { sql, lt } from "drizzle-orm";
+import { getDb } from "@va-hub/db";
+import { sql } from "drizzle-orm";
 import { nowUtcIso } from "@/lib/time";
 import { isAuthorized } from "@/lib/auth";
 import { duplicateSurvivorSql } from "@/lib/prune-query";
 import { d1Changes } from "@/lib/d1-result";
+import { pruneInBoundedBatches } from "@/lib/event-retention";
 
 export const prerender = false;
 
@@ -31,8 +32,27 @@ export const prerender = false;
 // The old second pass (DELETE duplicates by source_url) was dead code —
 // source_url has a UNIQUE index, so duplicates cannot exist — and was removed.
 
-export const POST: APIRoute = async ({ request, locals }) => {
-  try {
+// 2026-12-04: retention of source_fetch_events now runs in bounded LIMIT
+// batches (lib/event-retention) instead of one unbounded DELETE, and a
+// retention failure no longer turns the whole run into a bare HTTP 500: the
+// archive result is still returned with `eventRetention.ok = false` and the
+// error text, so the workflow log shows the real D1 message.
+
+// Cap retention to 14 days to keep D1 query scans lightweight.
+export const EVENT_RETENTION_DAYS = 14;
+
+function messageOf(error: unknown): string {
+  return (error instanceof Error ? error.message : String(error)).slice(0, 500);
+}
+
+function json(body: unknown, status: number): Response {
+  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+}
+
+export function createPruneHandler(
+  dependencies: { getDb?: typeof getDb; now?: () => number } = {},
+): APIRoute {
+  return async ({ request, locals }) => {
     const env = (locals.runtime?.env ?? (import.meta.env as unknown as ENV)) as ENV;
 
     // Rate-limit before auth so an attacker cannot brute-force the shared
@@ -41,55 +61,62 @@ export const POST: APIRoute = async ({ request, locals }) => {
     if (rateLimiter) {
       const clientIp = request.headers.get("cf-connecting-ip") || "unknown";
       const { success } = await rateLimiter.limit({ key: `prune:${clientIp}` });
-      if (!success) {
-        return new Response(JSON.stringify({ error: "Too Many Requests" }), { status: 429 });
-      }
+      if (!success) return json({ error: "Too Many Requests" }, 429);
     }
 
     if (!isAuthorized(request, env.PROXY_SECRET || env.CRON_SECRET)) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
+      return json({ error: "Unauthorized" }, 401);
     }
 
-    const db = getDb(env);
-    const archivedAt = nowUtcIso();
-
-    const result = await db.run(sql`
-      UPDATE \`opportunities\`
-      SET \`is_active\` = 0, \`inactive_reason\` = 'duplicate-superseded', \`updated_at\` = ${archivedAt}
-      WHERE \`is_active\` = 1
-      AND \`description_hash\` IS NOT NULL
-      AND \`id\` NOT IN (
-        ${sql.raw(duplicateSurvivorSql)}
-      )
-    `);
-
-    const archived = d1Changes(result);
+    let db: ReturnType<typeof getDb>;
+    let archived: number;
+    try {
+      db = (dependencies.getDb ?? getDb)(env);
+      const archivedAt = nowUtcIso();
+      const result = await db.run(sql`
+        UPDATE \`opportunities\`
+        SET \`is_active\` = 0, \`inactive_reason\` = 'duplicate-superseded', \`updated_at\` = ${archivedAt}
+        WHERE \`is_active\` = 1
+        AND \`description_hash\` IS NOT NULL
+        AND \`id\` NOT IN (
+          ${sql.raw(duplicateSurvivorSql)}
+        )
+      `);
+      archived = d1Changes(result);
+    } catch (error) {
+      console.error("Prune API Error (archive stage):", error);
+      // Caller is already authenticated with the cron secret; the message is
+      // what makes a failure diagnosable from the workflow log.
+      return json({ error: "Internal Server Error", stage: "archive", detail: messageOf(error) }, 500);
+    }
     console.log(`[api/cron/prune] Archived ${archived} duplicate active rows (description_hash + company scoped). No rows deleted.`);
 
-    // Cap retention to 14 days to keep D1 query scans lightweight and prevent
-    // 200k+ row log accumulation on high-frequency (10m) cron runs.
-    const EVENT_RETENTION_DAYS = 14;
-    const eventCutoff = new Date(Date.now() - EVENT_RETENTION_DAYS * 24 * 60 * 60_000).toISOString();
-    const eventPrune = await db.delete(sourceFetchEvents)
-      .where(lt(sourceFetchEvents.timestamp, eventCutoff));
-    const eventsDeleted = d1Changes(eventPrune);
-    if (eventsDeleted > 0) {
-      console.log(`[api/cron/prune] Deleted ${eventsDeleted} source_fetch_events older than ${EVENT_RETENTION_DAYS} days.`);
+    const now = (dependencies.now ?? Date.now)();
+    const eventCutoff = new Date(now - EVENT_RETENTION_DAYS * 24 * 60 * 60_000).toISOString();
+    const eventRetention = await pruneInBoundedBatches(async (limit) => d1Changes(await db.run(sql`
+      DELETE FROM \`source_fetch_events\`
+      WHERE \`id\` IN (
+        SELECT \`id\` FROM \`source_fetch_events\`
+        WHERE \`timestamp\` < ${eventCutoff}
+        ORDER BY \`timestamp\`
+        LIMIT ${limit}
+      )
+    `)));
+    if (eventRetention.ok) {
+      console.log(`[api/cron/prune] Deleted ${eventRetention.deleted} source_fetch_events older than ${EVENT_RETENTION_DAYS} days in ${eventRetention.batches} batch(es)${eventRetention.capped ? " (cap reached; remainder next run)" : ""}.`);
+    } else {
+      console.error(`[api/cron/prune] Event retention stopped after ${eventRetention.deleted} rows: ${eventRetention.error}`);
     }
 
-    return new Response(JSON.stringify({
+    return json({
       success: true,
       archivedHashDuplicates: archived,
-      eventsDeleted,
+      eventsDeleted: eventRetention.deleted,
+      eventRetention: { ...eventRetention, retentionDays: EVENT_RETENTION_DAYS, cutoff: eventCutoff },
       deleted: 0,
       mode: "soft-archive",
-    }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" }
-    });
+    }, 200);
+  };
+}
 
-  } catch (error: any) {
-    console.error("Prune API Error:", error);
-    return new Response(JSON.stringify({ error: "Internal Server Error" }), { status: 500 });
-  }
-};
+export const POST: APIRoute = createPruneHandler();
