@@ -23,6 +23,13 @@ interface CandidateRow {
   fingerprint_hash: string;
 }
 
+/**
+ * Temporary SEV-2 fence until the raw writer has governed publication controls.
+ * Read (never executed) by scripts/gha/raw-publication-fence-probe.ts so the
+ * GHA fallback can skip cleanly instead of waiting ~1h and then failing.
+ */
+export const RAW_LAKE_PUBLICATION_FENCED = true as const;
+
 /** Temporary SEV-2 fence until the raw writer has governed publication controls. */
 export class RawLakePublicationBlockedError extends Error {
   readonly code = "RAW_LAKE_PUBLICATION_BLOCKED";
@@ -369,7 +376,7 @@ export async function syncQualifiedJobsToD1(
   dryRun = false,
   opts: { holdAutoApproved?: boolean; inventory?: InventorySnapshot | null } = {}
 ): Promise<{ syncedCount: number; generatedStatementCount?: number; sample?: string }> {
-  if (dryRun !== true) throw new RawLakePublicationBlockedError();
+  if (RAW_LAKE_PUBLICATION_FENCED && dryRun !== true) throw new RawLakePublicationBlockedError();
   console.log(`\n=== Starting automatic lake sync to Cloudflare D1 (Limit: ${limit}, DryRun: ${dryRun}) ===`);
   const client = getLakeClient();
   const holdAutoApproved = opts.holdAutoApproved === true;
