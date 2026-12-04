@@ -1,6 +1,7 @@
 import { getLakeClient } from "./client";
 import { toContentHash } from "../../packages/scraper/contentHash";
 import { decideAutoPublish, parseJevRaw, type InventorySnapshot } from "./auto-publish-policy";
+import { parseMath05WilsonMode } from "../../packages/scraper/math05-wilson";
 import { execSync } from "child_process";
 import * as fs from "fs";
 import * as os from "os";
@@ -203,7 +204,16 @@ export function planAutoPublishSources(
       jevChoice: jev?.choice ?? null,
       jevConfidence: jev?.confidence ?? null,
       inventory,
+      wilsonMode: parseMath05WilsonMode(process.env.MATH05_WILSON_MODE),
     });
+    if (decision.wilsonExactCleared !== undefined) {
+      const floatCleared = decision.wilsonLower !== null && decision.wilsonLower >= 0.2;
+      if (decision.wilsonExactCleared !== floatCleared) {
+        console.log(
+          `  [math05-shadow] ${tenant.source_id}: qualifiedReady=${qualifiedReady} totalJobs=${totalJobs} float=${floatCleared} exact=${decision.wilsonExactCleared}`,
+        );
+      }
+    }
     console.log(`  [AutoPublish] ${tenant.source_id}: ${decision.action} x${decision.publishCount} — ${decision.reason}`);
     if (decision.action === "PUBLISH" && decision.publishCount > 0) {
       planned.push({ sourceId: tenant.source_id, publishCount: decision.publishCount, reason: decision.reason });

@@ -12,7 +12,9 @@
     "./policy-resolver": "./policy-resolver.ts",
     "./math04-polling": "./math04-polling.ts",
     "./portfolio-concentration": "./portfolio-concentration.ts",
-    "./math08-concentration": "./math08-concentration.ts"
+    "./math08-concentration": "./math08-concentration.ts",
+    "./math05-wilson": "./math05-wilson.ts",
+    "./math09-content-hash": "./math09-content-hash.ts"
   },
   "dependencies": {
     "@libsql/client": "0.18.0",

@@ -8,6 +8,7 @@
  */
 
 import { providerFamily, TOP_PROVIDER_FAMILY_SHARE_MAX, TOP_SOURCE_SHARE_MAX } from "../ci/constitution-metrics";
+import { mathClearedExact, type Math05WilsonMode } from "../../packages/scraper/math05-wilson";
 
 export const PUBLISH_PH_RATE_FLOOR = 0.2;
 export const REJECT_PH_RATE_FLOOR = 0.05;
@@ -33,6 +34,7 @@ export interface AutoPublishInput {
   jevChoice?: AdmissionVerdict | null;
   jevConfidence?: number | null;
   inventory: InventorySnapshot | null;
+  wilsonMode?: Math05WilsonMode;
 }
 
 export interface AutoPublishDecision {
@@ -41,6 +43,7 @@ export interface AutoPublishDecision {
   wilsonLower: number | null;
   concentration: "OK" | "RELIEVES" | "UNKNOWN" | "BLOCKED";
   reason: string;
+  wilsonExactCleared?: boolean;
 }
 
 export function wilsonLowerBound(successes: number, trials: number, z = WILSON_Z): number | null {
@@ -113,22 +116,28 @@ export function concentrationAllowance(
 }
 
 export function decideAutoPublish(input: AutoPublishInput): AutoPublishDecision {
+  const wilsonMode = input.wilsonMode ?? "off";
   const qualifiedReady = Math.max(0, Math.floor(input.qualifiedReady));
   const totalJobs = Math.max(0, Math.floor(input.totalJobs));
   const wilsonLower = totalJobs > 0 ? wilsonLowerBound(Math.min(qualifiedReady, totalJobs), totalJobs) : null;
+  const wilsonExactCleared = mathClearedExact(qualifiedReady, totalJobs);
+  const finish = (decision: AutoPublishDecision): AutoPublishDecision =>
+    wilsonMode === "off" ? decision : { ...decision, wilsonExactCleared };
 
   if (input.optOut) {
-    return { action: "REJECT", publishCount: 0, wilsonLower, concentration: "UNKNOWN", reason: "source is opted out" };
+    return finish({ action: "REJECT", publishCount: 0, wilsonLower, concentration: "UNKNOWN", reason: "source is opted out" });
   }
   if (qualifiedReady <= 0 || totalJobs < MIN_JOBS_FOR_RATE) {
-    return { action: "HOLD", publishCount: 0, wilsonLower, concentration: "UNKNOWN", reason: "qualified sample is too small to publish" };
+    return finish({ action: "HOLD", publishCount: 0, wilsonLower, concentration: "UNKNOWN", reason: "qualified sample is too small to publish" });
   }
   const phRate = qualifiedReady / totalJobs;
   if (phRate < REJECT_PH_RATE_FLOOR) {
-    return { action: "REJECT", publishCount: 0, wilsonLower, concentration: "UNKNOWN", reason: "PH rate is below the reject floor" };
+    return finish({ action: "REJECT", publishCount: 0, wilsonLower, concentration: "UNKNOWN", reason: "PH rate is below the reject floor" });
   }
 
-  const mathCleared = wilsonLower !== null && wilsonLower >= PUBLISH_PH_RATE_FLOOR;
+  const mathCleared = wilsonMode === "exact"
+    ? wilsonExactCleared
+    : wilsonLower !== null && wilsonLower >= PUBLISH_PH_RATE_FLOOR;
   const jevConfident = (input.jevConfidence ?? 0) >= JEV_MIN_CONFIDENCE;
   let action: PublishAction = "HOLD";
   let reason = "ambiguous cohort stays in shadow until Jev returns a confident verdict";
@@ -144,24 +153,24 @@ export function decideAutoPublish(input: AutoPublishInput): AutoPublishDecision 
   }
 
   if (action !== "PUBLISH") {
-    return { action, publishCount: 0, wilsonLower, concentration: "UNKNOWN", reason };
+    return finish({ action, publishCount: 0, wilsonLower, concentration: "UNKNOWN", reason });
   }
 
   const room = concentrationAllowance(input.sourceId, qualifiedReady, input.inventory);
   if (room.allowed <= 0) {
-    return {
+    return finish({
       action: "HOLD",
       publishCount: 0,
       wilsonLower,
       concentration: "BLOCKED",
       reason: `${reason} Concentration ceiling blocks another publish from this family.`,
-    };
+    });
   }
-  return {
+  return finish({
     action: "PUBLISH",
     publishCount: room.allowed,
     wilsonLower,
     concentration: room.concentration,
     reason: `${reason} Publishing ${room.allowed} of ${qualifiedReady}. Concentration ${room.concentration}.`,
-  };
+  });
 }

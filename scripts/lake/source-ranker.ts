@@ -62,6 +62,24 @@ export const CURRENT_VERSIONS: VersionDeps = {
   content_hash_version: "contentHash@v1",
 };
 
+/**
+ * Material content digests for a source/job snapshot (SSAE-02 / MATH-10).
+ *
+ * Mapping to the Rust `MaterialDigests` in
+ * `crates/vfh-math-core/src/types.rs`:
+ * - `fingerprint_hash`, `content_hash`, `policy_hash` are plain `&str`; a
+ *   missing value is `null`/`undefined`/`""` at runtime and is compared as
+ *   the empty string.
+ * - `description_hash` is `Option<&str>`: `null`/`undefined` is `None`, any
+ *   string (including `""`) is `Some`. Only two `Some` values are compared.
+ */
+export interface MaterialDigests {
+  fingerprint_hash: string;
+  content_hash: string;
+  description_hash: string | null;
+  policy_hash: string;
+}
+
 /** Compact source memory record (from SSAE-02 Section 3.2) */
 export interface SourceMemoryRecord {
   source_id: string;
@@ -134,12 +152,7 @@ export interface SourceMemoryRecord {
     missing_fields: string[];
   };
 
-  material_digests: {
-    fingerprint_hash: string;
-    content_hash: string;
-    description_hash: string | null;
-    policy_hash: string;
-  };
+  material_digests: MaterialDigests;
 }
 
 /** Ranked source candidate output */
@@ -231,6 +244,28 @@ export interface RankerOutput {
 // ─── Core Ranker Logic ────────────────────────────────────────────────────────
 
 /**
+ * Material-field comparison for the F-W2-1 fix, mirroring the Rust
+ * `material_digests_changed`. The three required hashes compare as empty
+ * strings when missing; `description_hash` only counts when both sides are
+ * present (see the `MaterialDigests` mapping comment above).
+ */
+export function materialDigestsChanged(current: MaterialDigests, cached: MaterialDigests): boolean {
+  if ((current.fingerprint_hash ?? "") !== (cached.fingerprint_hash ?? "")) {
+    return true;
+  }
+  if ((current.content_hash ?? "") !== (cached.content_hash ?? "")) {
+    return true;
+  }
+  if ((current.policy_hash ?? "") !== (cached.policy_hash ?? "")) {
+    return true;
+  }
+  if (current.description_hash != null && cached.description_hash != null) {
+    return current.description_hash !== cached.description_hash;
+  }
+  return false;
+}
+
+/**
  * Determines processing mode for a source based on evidence state and dependencies.
  * Implements SSAE-02 Section 3.4 Action Feasibility Matrix.
  */
@@ -289,6 +324,26 @@ export function selectProcessingMode(
 
   // No prior evidence or missing critical fields -> FULL
   return { mode: "FULL", reason: "Insufficient prior evidence or first evaluation", dependencies: null };
+}
+
+/**
+ * F-W2-1 corrected selector, mirroring the Rust `select_processing_mode`
+ * wrapper over the legacy selector. `cachedDigests` is the digest snapshot the
+ * cached decision was produced under. Only a would-be REUSE is upgraded, to
+ * BOUNDED_REPLAY with an IDENTITY dependency, when a material digest changed.
+ * Opt-out, expiry, version mismatch and insufficient evidence still outrank it.
+ * With no snapshot the result equals `selectProcessingMode` exactly.
+ */
+export function selectProcessingModeWithDigests(
+  record: SourceMemoryRecord,
+  currentVersions: VersionDeps,
+  cachedDigests: MaterialDigests | null | undefined
+): { mode: ProcessingMode; reason: string; dependencies: Dependency[] | null } {
+  const legacy = selectProcessingMode(record, currentVersions);
+  if (legacy.mode === "REUSE" && cachedDigests != null && materialDigestsChanged(record.material_digests, cachedDigests)) {
+    return { mode: "BOUNDED_REPLAY", reason: "Material digest changed - cached mode is not content-valid", dependencies: ["IDENTITY"] };
+  }
+  return legacy;
 }
 
 /** Maps version dependency keys to Dependency types */
