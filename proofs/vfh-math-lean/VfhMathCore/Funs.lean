@@ -79,6 +79,286 @@ def allocation.round_robin_share
            ok (some i1)
       else ok (some base)
 
+/-- [vfh_math_core::allocator::{impl core::clone::Clone for vfh_math_core::allocator::Resources}::clone]:
+    Source: 'src/allocator.rs', lines 19:9-19:14
+    Visibility: public -/
+def allocator.Resources.Insts.CoreCloneClone.clone
+  (self : allocator.Resources) : Result allocator.Resources := do
+  ok self
+
+/-- Trait implementation: [vfh_math_core::allocator::{impl core::clone::Clone for vfh_math_core::allocator::Resources}]
+    Source: 'src/allocator.rs', lines 19:9-19:14 -/
+@[reducible]
+def allocator.Resources.Insts.CoreCloneClone : core.clone.Clone
+  allocator.Resources := {
+  clone := allocator.Resources.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [vfh_math_core::allocator::{impl core::marker::Copy for vfh_math_core::allocator::Resources}]
+    Source: 'src/allocator.rs', lines 19:16-19:20 -/
+@[reducible]
+def allocator.Resources.Insts.CoreMarkerCopy : core.marker.Copy
+  allocator.Resources := {
+  cloneInst := allocator.Resources.Insts.CoreCloneClone
+}
+
+/-- [vfh_math_core::allocator::{impl core::clone::Clone for vfh_math_core::allocator::Candidate}::clone]:
+    Source: 'src/allocator.rs', lines 28:9-28:14
+    Visibility: public -/
+def allocator.Candidate.Insts.CoreCloneClone.clone
+  (self : allocator.Candidate) : Result allocator.Candidate := do
+  ok self
+
+/-- Trait implementation: [vfh_math_core::allocator::{impl core::clone::Clone for vfh_math_core::allocator::Candidate}]
+    Source: 'src/allocator.rs', lines 28:9-28:14 -/
+@[reducible]
+def allocator.Candidate.Insts.CoreCloneClone : core.clone.Clone
+  allocator.Candidate := {
+  clone := allocator.Candidate.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [vfh_math_core::allocator::{impl core::marker::Copy for vfh_math_core::allocator::Candidate}]
+    Source: 'src/allocator.rs', lines 28:16-28:20 -/
+@[reducible]
+def allocator.Candidate.Insts.CoreMarkerCopy : core.marker.Copy
+  allocator.Candidate := {
+  cloneInst := allocator.Candidate.Insts.CoreCloneClone
+}
+
+/-- [vfh_math_core::allocator::fits]:
+    Source: 'src/allocator.rs', lines 39:0-48:1
+    Visibility: public -/
+def allocator.fits
+  (used : allocator.Resources) (cost : allocator.Resources)
+  (budget : allocator.Resources) :
+  Result Bool
+  := do
+  if used.requests <= budget.requests
+  then
+    let i ← budget.requests - used.requests
+    if cost.requests <= i
+    then
+      if used.rows_read <= budget.rows_read
+      then
+        let i1 ← budget.rows_read - used.rows_read
+        if cost.rows_read <= i1
+        then
+          if used.rows_written <= budget.rows_written
+          then
+            let i2 ← budget.rows_written - used.rows_written
+            if cost.rows_written <= i2
+            then
+              if used.ai_units <= budget.ai_units
+              then
+                let i3 ← budget.ai_units - used.ai_units
+                ok (cost.ai_units <= i3)
+              else ok false
+            else ok false
+          else ok false
+        else ok false
+      else ok false
+    else ok false
+  else ok false
+
+/-- [vfh_math_core::allocator::add_resources]:
+    Source: 'src/allocator.rs', lines 51:0-58:1
+    Visibility: public -/
+def allocator.add_resources
+  (a : allocator.Resources) (b : allocator.Resources) :
+  Result allocator.Resources
+  := do
+  let i ← lift (core.num.U64.saturating_add a.requests b.requests)
+  let i1 ← lift (core.num.U64.saturating_add a.rows_read b.rows_read)
+  let i2 ← lift (core.num.U64.saturating_add a.rows_written b.rows_written)
+  let i3 ← lift (core.num.U64.saturating_add a.ai_units b.ai_units)
+  ok { requests := i, rows_read := i1, rows_written := i2, ai_units := i3 }
+
+/-- [vfh_math_core::allocator::may_admit]:
+    Source: 'src/allocator.rs', lines 61:0-72:1
+    Visibility: public -/
+def allocator.may_admit
+  (feasible : Bool) (used : allocator.Resources) (cost : allocator.Resources)
+  (budget : allocator.Resources) (selected : Std.U32) (k_max : Std.U32)
+  (host_count : Std.U32) (host_cap : Std.U32) :
+  Result Bool
+  := do
+  if feasible
+  then
+    if selected < k_max
+    then
+      if host_count < host_cap
+      then allocator.fits used cost budget
+      else ok false
+    else ok false
+  else ok false
+
+/-- [vfh_math_core::allocator::precedes]:
+    Source: 'src/allocator.rs', lines 75:0-77:1
+    Visibility: public -/
+def allocator.precedes
+  (score_a : Std.U64) (id_a : Std.U64) (score_b : Std.U64) (id_b : Std.U64) :
+  Result Bool
+  := do
+  if score_a > score_b
+  then ok true
+  else if score_a = score_b
+       then ok (id_a < id_b)
+       else ok false
+
+/-- [vfh_math_core::allocator::allocate]: loop body 0:
+    Source: 'src/allocator.rs', lines 98:4-105:5
+    Visibility: public -/
+@[rust_loop_body]
+def allocator.allocate_loop0.body
+  (cands : Slice allocator.Candidate) (host_counts : Slice Std.U32)
+  (n : Std.Usize) (valid : Bool) (i : Std.Usize) :
+  Result (ControlFlow (Bool × Std.Usize) Bool)
+  := do
+  if i < n
+  then
+    let c ← Slice.index_usize cands i
+    let i1 ← lift (UScalar.cast .Usize c.host)
+    let i2 := Slice.len host_counts
+    let valid1 ←
+      if i1 >= i2
+      then ok false
+      else
+        if i > 0#usize
+        then
+          do
+          let i3 ← i - 1#usize
+          let c1 ← Slice.index_usize cands i3
+          let c2 ← Slice.index_usize cands i3
+          let b ← allocator.precedes c1.score c2.id c.score c.id
+          if b
+          then ok valid
+          else ok false
+        else ok valid
+    let i3 ← i + 1#usize
+    ok (cont (valid1, i3))
+  else ok (done valid)
+
+/-- [vfh_math_core::allocator::allocate]: loop 0:
+    Source: 'src/allocator.rs', lines 98:4-105:5
+    Visibility: public -/
+@[rust_loop]
+def allocator.allocate_loop0
+  (cands : Slice allocator.Candidate) (host_counts : Slice Std.U32)
+  (n : Std.Usize) (valid : Bool) (i : Std.Usize) :
+  Result Bool
+  := do
+  loop
+    (fun (valid1, i1) => allocator.allocate_loop0.body cands host_counts n
+      valid1 i1)
+    (valid, i)
+
+/-- [vfh_math_core::allocator::allocate]: loop body 1:
+    Source: 'src/allocator.rs', lines 110:4-113:5
+    Visibility: public -/
+@[rust_loop_body]
+def allocator.allocate_loop1.body
+  (host_counts : Slice Std.U32) (h : Std.Usize) :
+  Result (ControlFlow ((Slice Std.U32) × Std.Usize) (Slice Std.U32))
+  := do
+  let i := Slice.len host_counts
+  if h < i
+  then
+    let s ← Slice.update host_counts h 0#u32
+    let h1 ← h + 1#usize
+    ok (cont (s, h1))
+  else ok (done host_counts)
+
+/-- [vfh_math_core::allocator::allocate]: loop 1:
+    Source: 'src/allocator.rs', lines 110:4-113:5
+    Visibility: public -/
+@[rust_loop]
+def allocator.allocate_loop1
+  (host_counts : Slice Std.U32) (h : Std.Usize) : Result (Slice Std.U32) := do
+  loop
+    (fun (host_counts1, h1) => allocator.allocate_loop1.body host_counts1 h1)
+    (host_counts, h)
+
+/-- [vfh_math_core::allocator::allocate]: loop body 2:
+    Source: 'src/allocator.rs', lines 117:4-129:5
+    Visibility: public -/
+@[rust_loop_body]
+def allocator.allocate_loop2.body
+  (cands : Slice allocator.Candidate) (budget : allocator.Resources)
+  (k_max : Std.U32) (host_cap : Std.U32) (n : Std.Usize)
+  (host_counts : Slice Std.U32) (selected : Slice Bool)
+  (used : allocator.Resources) (count : Std.U32) (j : Std.Usize) :
+  Result (ControlFlow ((Slice Std.U32) × (Slice Bool) × allocator.Resources
+    × Std.U32 × Std.Usize) ((Slice Std.U32) × (Slice Bool) × Std.U32))
+  := do
+  if j < n
+  then
+    let c ← Slice.index_usize cands j
+    let host ← lift (UScalar.cast .Usize c.host)
+    let i ← Slice.index_usize host_counts host
+    let b ←
+      allocator.may_admit c.feasible used c.cost budget count k_max i host_cap
+    if b
+    then
+      let used1 ← allocator.add_resources used c.cost
+      let count1 ← count + 1#u32
+      let i1 ← i + 1#u32
+      let s ← Slice.update host_counts host i1
+      let s1 ← Slice.update selected j true
+      let j1 ← j + 1#usize
+      ok (cont (s, s1, used1, count1, j1))
+    else
+      let s ← Slice.update selected j false
+      let j1 ← j + 1#usize
+      ok (cont (host_counts, s, used, count, j1))
+  else ok (done (host_counts, selected, count))
+
+/-- [vfh_math_core::allocator::allocate]: loop 2:
+    Source: 'src/allocator.rs', lines 117:4-129:5
+    Visibility: public -/
+@[rust_loop]
+def allocator.allocate_loop2
+  (cands : Slice allocator.Candidate) (budget : allocator.Resources)
+  (k_max : Std.U32) (host_cap : Std.U32) (host_counts : Slice Std.U32)
+  (selected : Slice Bool) (n : Std.Usize) (used : allocator.Resources)
+  (count : Std.U32) (j : Std.Usize) :
+  Result ((Slice Std.U32) × (Slice Bool) × Std.U32)
+  := do
+  loop
+    (fun (host_counts1, selected1, used1, count1, j1) =>
+      allocator.allocate_loop2.body cands budget k_max host_cap n host_counts1
+      selected1 used1 count1 j1)
+    (host_counts, selected, used, count, j)
+
+/-- [vfh_math_core::allocator::allocate]:
+    Source: 'src/allocator.rs', lines 83:0-131:1
+    Visibility: public -/
+def allocator.allocate
+  (cands : Slice allocator.Candidate) (budget : allocator.Resources)
+  (k_max : Std.U32) (host_cap : Std.U32) (host_counts : Slice Std.U32)
+  (selected : Slice Bool) :
+  Result ((Option Std.U32) × (Slice Std.U32) × (Slice Bool))
+  := do
+  let n := Slice.len cands
+  let i := Slice.len selected
+  if i != n
+  then ok (none, host_counts, selected)
+  else
+    let valid ← allocator.allocate_loop0 cands host_counts n true 0#usize
+    if valid
+    then
+      let host_counts1 ← allocator.allocate_loop1 host_counts 0#usize
+      let (host_counts2, selected1, count) ←
+        allocator.allocate_loop2 cands budget k_max host_cap host_counts1
+          selected n
+          {
+            requests := 0#u64,
+            rows_read := 0#u64,
+            rows_written := 0#u64,
+            ai_units := 0#u64
+          } 0#u32 0#usize
+      ok (some count, host_counts2, selected1)
+    else ok (none, host_counts, selected)
+
 /-- [vfh_math_core::amdahl::{impl core::clone::Clone for vfh_math_core::amdahl::Speedup}::clone]:
     Source: 'src/amdahl.rs', lines 9:9-9:14
     Visibility: public -/
