@@ -1027,4 +1027,73 @@ theorem alloc_model_order_invariant (budget : ℕ × ℕ × ℕ × ℕ) (kmax ca
     allocModel budget kmax cap l₁ = allocModel budget kmax cap l₂ := by
   rw [canonical_order_unique l₁ l₂ hp h₁ h₂]
 
+/-! ## MATH-02 reused for SSAE-10 queue / backpressure
+
+The allocator's `kmax` is the MATH-02 bounded admission `min(due, cap)`, and the
+per-epoch backlog evolves by `next_queue_depth` with completions equal to the admitted
+amount. The theorems below link the extracted Rust kernels to a pure backlog model and
+prove (i) the allocator never admits more than the epoch cap or the due work,
+(ii) the backlog never grows while arrivals stay within the cap, and (iii) with a
+strict per-epoch slack `δ > 0` the backlog drains to zero within `⌈Q/δ⌉` epochs. -/
+
+/-- SSAE-10 ∘ MATH-02: an allocation run with `kmax = bounded_admission due cap`
+    selects at most `cap` and at most `due` candidates. -/
+theorem alloc_respects_bounded_admission (budget : ℕ × ℕ × ℕ × ℕ) (hostCap : ℕ)
+    (l : List MCand) (due cap : Std.U64) :
+    ∃ r, queue.bounded_admission due cap = ok r ∧
+      (allocModel budget r.val hostCap l).count ≤ cap.val ∧
+      (allocModel budget r.val hostCap l).count ≤ due.val := by
+  obtain ⟨r, hr, hd, hc, _⟩ := bounded_admission_spec due cap
+  obtain ⟨_, hk, _⟩ := alloc_model_sound budget r.val hostCap l
+  exact ⟨r, hr, by omega, by omega⟩
+
+/-- Pure backlog model: serve `min(Q + a, cap)` per epoch. -/
+def qstep (cap Q a : ℕ) : ℕ := Q + a - min (Q + a) cap
+
+/-- The model is exactly the extracted `next_queue_depth` with completions equal to the
+    extracted `bounded_admission (Q + a) cap`. -/
+theorem qstep_extracted (c a due cap : Std.U64) (h : c.val + a.val ≤ Std.U64.max)
+    (hdue : due.val = c.val + a.val) :
+    ∃ r q, queue.bounded_admission due cap = ok r ∧
+      queue.next_queue_depth c a r = ok (some q) ∧ q.val = qstep cap.val c.val a.val := by
+  obtain ⟨r, hr, hd, hc, hor⟩ := bounded_admission_spec due cap
+  obtain ⟨o, ho, q, rfl, hq⟩ := wp_ok (next_queue_depth_spec c a r h)
+  refine ⟨r, q, hr, ho, ?_⟩
+  unfold qstep
+  rcases hq with ⟨h0, hle⟩ | heq <;> rcases hor with e | e <;> omega
+
+/-- Backpressure: while arrivals stay within the cap the backlog never grows. -/
+theorem qstep_nonincreasing (cap Q a : ℕ) (ha : a ≤ cap) : qstep cap Q a ≤ Q := by
+  unfold qstep; omega
+
+/-- With slack `δ` (`a + δ ≤ cap`) each epoch removes at least `δ` from the backlog
+    (truncated at zero). -/
+theorem qstep_slack (cap Q a δ : ℕ) (ha : a + δ ≤ cap) : qstep cap Q a ≤ Q - δ := by
+  unfold qstep; omega
+
+def qrun (cap : ℕ) (Q : ℕ) (arr : List ℕ) : ℕ := arr.foldl (qstep cap) Q
+
+theorem qrun_slack (cap δ : ℕ) :
+    ∀ (arr : List ℕ) (Q : ℕ), (∀ a ∈ arr, a + δ ≤ cap) → qrun cap Q arr ≤ Q - arr.length * δ
+  | [], Q, _ => by simp [qrun]
+  | a :: arr, Q, h => by
+    have h1 := qstep_slack cap Q a δ (h a (by simp))
+    have ih := qrun_slack cap δ arr (qstep cap Q a) (fun x hx => h x (by simp [hx]))
+    have e : qrun cap Q (a :: arr) = qrun cap (qstep cap Q a) arr := by simp [qrun]
+    rw [e, List.length_cons, Nat.succ_mul]
+    omega
+
+/-- Bounded drain time: with slack `δ > 0` every epoch, a backlog `Q` is empty after any
+    `n` epochs with `Q ≤ n * δ`, i.e. within `⌈Q / δ⌉` epochs. -/
+theorem qrun_drains (cap δ Q : ℕ) (arr : List ℕ) (h : ∀ a ∈ arr, a + δ ≤ cap)
+    (hn : Q ≤ arr.length * δ) : qrun cap Q arr = 0 := by
+  have := qrun_slack cap δ arr Q h
+  omega
+
+/-- Without slack (`a ≥ cap` every epoch from a non-empty backlog) the backlog never
+    shrinks: MATH-02 `rho ≥ 1` is genuinely UNSTABLE, so a cap below arrivals must be
+    reported, not hidden. -/
+theorem qstep_no_slack (cap Q a : ℕ) (ha : cap ≤ a) : Q ≤ qstep cap Q a := by
+  unfold qstep; omega
+
 end VfhWave2
