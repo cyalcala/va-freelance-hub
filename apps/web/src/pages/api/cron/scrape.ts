@@ -17,6 +17,8 @@ import { runLockOutcome } from "@/lib/run-lock";
 import { selectWorkableRotation } from "@/lib/workable-rotation";
 import { d1Changes } from "@/lib/d1-result";
 import { normalizePersistedOpportunityIds, publicationDbFromEnv, publishGroupedActivations, publishGroupedInserts, PublicationOutcomeUnknownError } from "@/lib/publish-opportunities";
+import { applyNetNewConcentration } from "@/lib/net-new-concentration";
+import { parseMath08ConcentrationMode } from "@va-hub/scraper/math08-concentration";
 import { publicationRetryKey, snapshotPublicationUpdate } from "@/lib/publication-retry-key";
 import { noExplicitNonRemoteWorkplace } from "@/lib/publication-remote";
 import { D1_MAX_BOUND_PARAMETERS, assessPostingFreshness, hasExplicitNonRemoteLocationType, publishPublicExposure, publicationTickKey, resolvePublicationOutboundUrl } from "@va-hub/scraper";
@@ -2766,7 +2768,31 @@ export function createScrapeHandler(dependencies: { getDb?: typeof getDb } = {})
     const limit = Number.isSafeInteger(requestedLimit) && requestedLimit >= 1 && requestedLimit <= 100
       ? requestedLimit
       : 50;
-    const intake = selectIntakeBatch(newItems, limit);
+    let intake = selectIntakeBatch(newItems, limit);
+    const math08Mode = parseMath08ConcentrationMode(env?.MATH08_CONCENTRATION_MODE);
+    if (math08Mode !== "off") {
+      try {
+        const activeRows = await db
+          .select({ sourceId: opportunities.sourceId, count: sql<number>`count(*)` })
+          .from(opportunities)
+          .where(eq(opportunities.isActive, true))
+          .groupBy(opportunities.sourceId);
+        const bySource = activeRows.map((row) => ({
+          sourceId: row.sourceId ?? "unattributed",
+          count: Number(row.count),
+        }));
+        const activeTotal = bySource.reduce((sum, row) => sum + row.count, 0);
+        const math08 = applyNetNewConcentration(intake, { activeTotal, bySource }, math08Mode);
+        if (math08.report.length > 0) {
+          console.log("[math08-concentration]", JSON.stringify({ mode: math08Mode, activeTotal, report: math08.report }));
+        }
+        if (math08Mode === "enforce") {
+          intake = { selected: math08.selected, deferred: math08.deferred };
+        }
+      } catch (error) {
+        console.warn("[math08-concentration] failed; leaving intake unchanged", error);
+      }
+    }
     const itemsToProcess = intake.selected;
     console.log(`[api/cron/scrape] Processing ${itemsToProcess.length} out of ${newItems.length} new items (limit: ${limit})`);
     const retrySourceIds = sourceIdsForUrls(
