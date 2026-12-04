@@ -48,6 +48,14 @@ jobs:
             echo "::warning::Prune endpoint did not report soft-archive mode (got: $PRUNE_MODE). Verify no hard deletes are happening."
           fi
 
+          # Event retention runs in bounded batches; a failed batch keeps the
+          # archive result (HTTP 200) and reports the real D1 error here.
+          RETENTION_OK=$(jq -r 'if .eventRetention == null then "unknown" else (.eventRetention.ok | tostring) end' prune-response.json)
+          echo "RETENTION_OK=$RETENTION_OK" >> $GITHUB_ENV
+          if [ "$RETENTION_OK" = "false" ]; then
+            echo "::warning title=Event retention degraded::$(jq -r '.eventRetention.error // "unknown error"' prune-response.json)"
+          fi
+
       - name: Generate prune summary
         if: always()
         continue-on-error: true
@@ -57,4 +65,5 @@ jobs:
           echo "- **API HTTP status**: ${PRUNE_HTTP_CODE:-not received}" >> $GITHUB_STEP_SUMMARY
           echo "- **Mode**: ${PRUNE_MODE:-not received} (rows archived, never deleted)" >> $GITHUB_STEP_SUMMARY
           echo "- **Duplicate Active Rows Archived (Hash+Company)**: ${ARCHIVED_HASH:-not received}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Event retention ok**: ${RETENTION_OK:-not received}" >> $GITHUB_STEP_SUMMARY
           echo "- **Timestamp**: $(date)" >> $GITHUB_STEP_SUMMARY
