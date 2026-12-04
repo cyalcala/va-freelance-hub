@@ -18,6 +18,25 @@ set_option maxRecDepth 2048
 
 namespace VfhMathCore
 
+/-- [vfh_math_core::allocator::Resources]
+    Source: 'src/allocator.rs', lines 20:0-25:1
+    Visibility: public -/
+structure allocator.Resources where
+  requests : Std.U64
+  rows_read : Std.U64
+  rows_written : Std.U64
+  ai_units : Std.U64
+
+/-- [vfh_math_core::allocator::Candidate]
+    Source: 'src/allocator.rs', lines 29:0-35:1
+    Visibility: public -/
+structure allocator.Candidate where
+  id : Std.U64
+  score : Std.U64
+  host : Std.U32
+  feasible : Bool
+  cost : allocator.Resources
+
 /-- [vfh_math_core::amdahl::Speedup]
     Source: 'src/amdahl.rs', lines 11:0-14:1
     Visibility: public -/

@@ -11,6 +11,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
+import Mathlib.Data.List.Sort
 
 open Aeneas Aeneas.Std Result ControlFlow Error
 open VfhMathCore
@@ -860,5 +861,170 @@ theorem amdahl_bounds (pn pd sn sd : Nat) (h2 : pn ≤ pd) (h3 : 0 < sn) (h4 : 0
   refine ⟨fun h => by nlinarith, fun h => by nlinarith, ?_⟩
   have e : (pn + k) * sn * k = (k * sn) * (pn + k) := by ring
   rw [e]; exact Nat.mul_le_mul_right _ (by omega)
+
+
+/-! ## SSAE-10 — deterministic constrained allocator (step kernels + greedy model) -/
+
+/-- Exact (unbounded) "used + cost ≤ budget" in every resource. -/
+def FitsP (u c b : allocator.Resources) : Prop :=
+  u.requests.val + c.requests.val ≤ b.requests.val ∧
+  u.rows_read.val + c.rows_read.val ≤ b.rows_read.val ∧
+  u.rows_written.val + c.rows_written.val ≤ b.rows_written.val ∧
+  u.ai_units.val + c.ai_units.val ≤ b.ai_units.val
+
+open allocator in
+/-- SSAE-10: `fits` is exactly budget feasibility of `used + cost` (no overflow). -/
+theorem fits_spec (u c b : allocator.Resources) :
+    fits u c b ⦃ r => (r = true ↔ FitsP u c b) ⦄ := by
+  unfold fits FitsP
+  step*
+  all_goals first
+    | (simp_all; omega)
+    | (simp_all)
+    | scalar_tac
+
+open allocator in
+/-- SSAE-10 hard-gate dominance: an infeasible action is never admitted, whatever its
+    score (score is not even an input of the admission decision). -/
+theorem admit_hard_gate (u c b : allocator.Resources) (s k h cap : Std.U32) :
+    may_admit false u c b s k h cap = ok false := by
+  simp [may_admit]
+
+open allocator in
+/-- SSAE-10: admission is exactly feasibility ∧ global cap ∧ host cap ∧ budget fit. -/
+theorem admit_spec (f : Bool) (u c b : allocator.Resources) (s k h cap : Std.U32) :
+    may_admit f u c b s k h cap ⦃ r =>
+      (r = true ↔ (f = true ∧ s.val < k.val ∧ h.val < cap.val ∧ FitsP u c b)) ⦄ := by
+  unfold may_admit
+  have hf := fits_spec u c b
+  split_ifs with h1 h2 h3
+  · obtain ⟨x, hx, hP⟩ := wp_ok hf
+    rw [hx]; simp only [WP.spec_ok]
+    rw [hP]; simp_all; try scalar_tac
+  all_goals (simp only [WP.spec_ok]; simp_all; try scalar_tac)
+
+open allocator in
+/-- SSAE-10: `precedes` is exactly (score desc, id asc). -/
+theorem precedes_spec (sa ia sb ib : Std.U64) :
+    precedes sa ia sb ib ⦃ r =>
+      (r = true ↔ (sb.val < sa.val ∨ (sa.val = sb.val ∧ ia.val < ib.val))) ⦄ := by
+  unfold precedes
+  split_ifs with h1 h2
+  all_goals (simp only [WP.spec_ok]; simp_all; try scalar_tac)
+  all_goals (constructor <;> intro h <;> (try simp_all) <;> scalar_tac)
+
+/-! ### Greedy model over exact naturals -/
+
+/-- A candidate in the exact model: id, score, host, hard feasibility, 4 costs. -/
+structure MCand where
+  id : ℕ
+  score : ℕ
+  host : ℕ
+  feasible : Bool
+  cost : ℕ × ℕ × ℕ × ℕ
+
+/-- Strict (score desc, id asc) order used for the canonical input ordering. -/
+def Prec (a b : MCand) : Prop := b.score < a.score ∨ (a.score = b.score ∧ a.id < b.id)
+
+def addR (x y : ℕ × ℕ × ℕ × ℕ) : ℕ × ℕ × ℕ × ℕ :=
+  (x.1 + y.1, x.2.1 + y.2.1, x.2.2.1 + y.2.2.1, x.2.2.2 + y.2.2.2)
+
+def leR (x y : ℕ × ℕ × ℕ × ℕ) : Prop :=
+  x.1 ≤ y.1 ∧ x.2.1 ≤ y.2.1 ∧ x.2.2.1 ≤ y.2.2.1 ∧ x.2.2.2 ≤ y.2.2.2
+
+instance (x y : ℕ × ℕ × ℕ × ℕ) : Decidable (leR x y) := by unfold leR; infer_instance
+
+/-- Greedy state: used resources, number selected, per-host counts, selected list. -/
+structure MState where
+  used : ℕ × ℕ × ℕ × ℕ
+  count : ℕ
+  hosts : ℕ → ℕ
+  sel : List MCand
+
+/-- One greedy step: exactly the `may_admit` rule of the Rust kernel. -/
+def gstep (budget : ℕ × ℕ × ℕ × ℕ) (kmax cap : ℕ) (st : MState) (c : MCand) : MState :=
+  if c.feasible = true ∧ st.count < kmax ∧ st.hosts c.host < cap ∧ leR (addR st.used c.cost) budget then
+    { used := addR st.used c.cost, count := st.count + 1,
+      hosts := Function.update st.hosts c.host (st.hosts c.host + 1), sel := st.sel ++ [c] }
+  else st
+
+def sumR : List MCand → ℕ × ℕ × ℕ × ℕ
+  | [] => (0, 0, 0, 0)
+  | c :: l => addR (sumR l) c.cost
+
+/-- Allocation = one left fold over the canonically ordered candidates (so it terminates
+    structurally after exactly `length` steps). -/
+def allocModel (budget : ℕ × ℕ × ℕ × ℕ) (kmax cap : ℕ) (l : List MCand) : MState :=
+  l.foldl (gstep budget kmax cap) ⟨(0, 0, 0, 0), 0, fun _ => 0, []⟩
+
+/-- The greedy invariant. -/
+def GInv (budget : ℕ × ℕ × ℕ × ℕ) (kmax cap : ℕ) (st : MState) : Prop :=
+  leR st.used budget ∧ st.count ≤ kmax ∧ (∀ h, st.hosts h ≤ cap ∨ st.hosts h = 0) ∧
+  st.count = st.sel.length ∧ (∀ c ∈ st.sel, c.feasible = true) ∧
+  st.used = st.sel.foldl (fun acc c => addR acc c.cost) (0, 0, 0, 0)
+
+theorem gstep_inv (budget : ℕ × ℕ × ℕ × ℕ) (kmax cap : ℕ) (st : MState) (c : MCand)
+    (h : GInv budget kmax cap st) : GInv budget kmax cap (gstep budget kmax cap st c) := by
+  obtain ⟨hu, hk, hh, hc, hf, hs⟩ := h
+  unfold gstep
+  split_ifs with hg
+  · obtain ⟨hfe, hlt, hcap, hle⟩ := hg
+    refine ⟨hle, by dsimp only; omega, ?_, by simp [hc], ?_, ?_⟩
+    · intro x
+      by_cases hx : x = c.host
+      · subst hx; left; dsimp only; rw [Function.update_self]; omega
+      · simp [Function.update_of_ne hx]; exact hh x
+    · intro d hd
+      simp at hd
+      rcases hd with hd | hd
+      · exact hf d hd
+      · subst hd; exact hfe
+    · simp [List.foldl_append, hs]
+  · exact ⟨hu, hk, hh, hc, hf, hs⟩
+
+theorem foldl_inv (budget : ℕ × ℕ × ℕ × ℕ) (kmax cap : ℕ) :
+    ∀ (l : List MCand) (st : MState), GInv budget kmax cap st →
+      GInv budget kmax cap (l.foldl (gstep budget kmax cap) st)
+  | [], st, h => h
+  | c :: l, st, h => foldl_inv budget kmax cap l _ (gstep_inv budget kmax cap st c h)
+
+/-- SSAE-10 main theorem (model): the greedy allocation (i) never exceeds the budget in
+    any resource, (ii) selects at most `kmax`, (iii) respects the per-host cap,
+    (iv) selects only hard-feasible actions, and (v) its `used` is exactly the sum of the
+    selected costs. -/
+theorem alloc_model_sound (budget : ℕ × ℕ × ℕ × ℕ) (kmax cap : ℕ) (l : List MCand) :
+    GInv budget kmax cap (allocModel budget kmax cap l) := by
+  apply foldl_inv
+  refine ⟨?_, Nat.zero_le _, fun _ => Or.inr rfl, rfl, by simp, rfl⟩
+  simp [leR]
+
+/-- SSAE-10 bounded selection: never more than the input length. -/
+theorem alloc_model_sel_sublist (budget : ℕ × ℕ × ℕ × ℕ) (kmax cap : ℕ) :
+    ∀ (l : List MCand) (st : MState),
+      ∃ t, (l.foldl (gstep budget kmax cap) st).sel = st.sel ++ t ∧ t.Sublist l
+  | [], st => ⟨[], by simp, List.Sublist.slnil⟩
+  | c :: l, st => by
+    obtain ⟨t, ht, hsub⟩ := alloc_model_sel_sublist budget kmax cap l (gstep budget kmax cap st c)
+    rw [List.foldl_cons, ht]
+    by_cases hg : c.feasible = true ∧ st.count < kmax ∧ st.hosts c.host < cap ∧
+        leR (addR st.used c.cost) budget
+    · have e : (gstep budget kmax cap st c).sel = st.sel ++ [c] := by simp [gstep, hg]
+      exact ⟨c :: t, by simp [e], hsub.cons₂ c⟩
+    · have e : (gstep budget kmax cap st c).sel = st.sel := by simp only [gstep, if_neg hg]
+      exact ⟨t, by simp [e], hsub.cons c⟩
+
+/-- SSAE-10 deterministic tie-breaking: any two canonically (strictly `Prec`) ordered
+    arrangements of the same candidates are the same list, so the allocation depends
+    only on the candidate set, never on arrival order. -/
+theorem canonical_order_unique (l₁ l₂ : List MCand) (hp : l₁.Perm l₂)
+    (h₁ : l₁.Pairwise Prec) (h₂ : l₂.Pairwise Prec) : l₁ = l₂ := by
+  refine hp.eq_of_pairwise (fun a b _ _ hab hba => ?_) h₁ h₂
+  exfalso; unfold Prec at hab hba; omega
+
+theorem alloc_model_order_invariant (budget : ℕ × ℕ × ℕ × ℕ) (kmax cap : ℕ)
+    (l₁ l₂ : List MCand) (hp : l₁.Perm l₂)
+    (h₁ : l₁.Pairwise Prec) (h₂ : l₂.Pairwise Prec) :
+    allocModel budget kmax cap l₁ = allocModel budget kmax cap l₂ := by
+  rw [canonical_order_unique l₁ l₂ hp h₁ h₂]
 
 end VfhWave2
