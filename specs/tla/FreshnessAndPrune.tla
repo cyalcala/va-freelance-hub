@@ -36,16 +36,25 @@ NextEligible(t, retry) == IF retry # 0 /\ retry > t THEN retry ELSE t + Cooldown
 \* freshness::is_prunable (days * 1 day collapsed to Retention ticks)
 Prunable(e, now) == e + Retention < now
 
+\* States that must never be polled, stated independently of MayCollect:
+\* the 2026 poll storm hit needs_review and paused sources.
 VARIABLES now, comp, op, optOut, nextEligible, events, pollsThisTick,
           forbiddenPoll, board, hadGood
+
+Forbidden(s) ==
+  \/ optOut[s]
+  \/ comp[s] \in {"needs_review", "awaiting_permission", "blocked", "deprecated"}
+  \/ op[s] \in {"candidate", "review_due", "degraded", "quarantined", "paused", "retired"}
 
 vars == <<now, comp, op, optOut, nextEligible, events, pollsThisTick, forbiddenPoll, board, hadGood>>
 
 Init ==
   /\ now = 0
-  /\ comp \in [Sources -> Compliance]
-  /\ op \in [Sources -> Ops]
-  /\ optOut \in [Sources -> BOOLEAN]
+  \* every source enters as an unreviewed candidate (ADR-006); Review / Transition
+  \* / OptOut then reach every compliance x operational x opt-out combination.
+  /\ comp = [s \in Sources |-> "needs_review"]
+  /\ op = [s \in Sources |-> "candidate"]
+  /\ optOut = [s \in Sources |-> FALSE]
   /\ nextEligible = [s \in Sources |-> 0]
   /\ events = {}
   /\ pollsThisTick = [s \in Sources |-> 0]
@@ -66,7 +75,7 @@ Poll(s) ==
   /\ MayCollect(comp[s], op[s], optOut[s])
   /\ now >= nextEligible[s]
   /\ pollsThisTick' = [pollsThisTick EXCEPT ![s] = @ + 1]
-  /\ forbiddenPoll' = (forbiddenPoll \/ ~MayCollect(comp[s], op[s], optOut[s]))
+  /\ forbiddenPoll' = (forbiddenPoll \/ Forbidden(s))
   /\ \/ /\ events' = events \cup {<<s, now>>}           \* 2xx (results or empty)
         /\ nextEligible' = [nextEligible EXCEPT ![s] = now + MinInterval]
      \/ \E r \in 0..(now + RetryCap) :                     \* 429, Retry-After r (0 = none)

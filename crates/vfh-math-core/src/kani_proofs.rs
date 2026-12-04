@@ -2,7 +2,10 @@
 //!
 //! Run with `cargo kani -p vfh-math-core`. Every harness checks panic-freedom and
 //! arithmetic-overflow-freedom (Kani's default checks) plus the stated property.
-//! Inputs are fully symbolic unless a bound is stated.
+//! Inputs are fully symbolic unless a bound is stated. Where a kernel multiplies or
+//! divides two symbolic values, the harness narrows them to `u8`/`u16` ranges so
+//! CBMC stays fast; the full-width statements are proved in Lean (VfhMathWave2) and
+//! Verus (proofs/vfh-verus).
 
 use crate::allocation::{round_robin_share, ticks_to_sweep};
 use crate::amdahl::amdahl_speedup;
@@ -39,6 +42,10 @@ const COMPLIANCE: [ComplianceState; 6] = [
     ComplianceState::Deprecated,
 ];
 
+fn small16() -> u64 {
+    kani::any::<u16>() as u64
+}
+
 fn any_op() -> OperationalState {
     let i: usize = kani::any();
     kani::assume(i < OPS.len());
@@ -64,9 +71,10 @@ fn any_jev() -> Option<JevChoice> {
 // ---------- MATH-01 allocation ----------
 
 #[kani::proof]
+#[kani::solver(cadical)]
 fn k01_ticks_to_sweep_is_exact_ceiling() {
-    let p: u64 = kani::any();
-    let k: u64 = kani::any();
+    let p: u64 = small16();
+    let k: u64 = small16();
     match ticks_to_sweep(p, k) {
         None => assert!(k == 0),
         Some(t) => {
@@ -79,9 +87,10 @@ fn k01_ticks_to_sweep_is_exact_ceiling() {
 }
 
 #[kani::proof]
+#[kani::solver(cadical)]
 #[kani::unwind(6)]
 fn k01_round_robin_shares_sum_to_budget() {
-    let budget: u64 = kani::any();
+    let budget: u64 = small16();
     let n: u64 = kani::any();
     kani::assume(n >= 1 && n <= 4);
     let mut sum: u128 = 0;
@@ -99,6 +108,7 @@ fn k01_round_robin_shares_sum_to_budget() {
 // ---------- MATH-02 queue ----------
 
 #[kani::proof]
+#[kani::solver(cadical)]
 fn k02_queue_conservation() {
     let q: u64 = kani::any();
     let a: u64 = kani::any();
@@ -134,6 +144,7 @@ fn any_sorted<const N: usize>(len: usize) -> [u64; N] {
 }
 
 #[kani::proof]
+#[kani::solver(cadical)]
 #[kani::unwind(10)]
 fn k03_marginal_coverage_matches_brute_force() {
     let lc: usize = kani::any();
@@ -163,11 +174,12 @@ fn k03_marginal_coverage_matches_brute_force() {
 }
 
 #[kani::proof]
+#[kani::solver(cadical)]
 fn k03_preference_is_strict_order() {
-    let ga: u64 = kani::any();
-    let ca: u64 = kani::any();
-    let gb: u64 = kani::any();
-    let cb: u64 = kani::any();
+    let ga: u64 = small16();
+    let ca: u64 = small16();
+    let gb: u64 = small16();
+    let cb: u64 = small16();
     assert!(!prefers_by_marginal_per_cost(ga, ca, ga, ca));
     assert!(!(prefers_by_marginal_per_cost(ga, ca, gb, cb) && prefers_by_marginal_per_cost(gb, cb, ga, ca)));
 }
@@ -175,6 +187,7 @@ fn k03_preference_is_strict_order() {
 // ---------- MATH-04 polling ----------
 
 #[kani::proof]
+#[kani::solver(cadical)]
 fn k04_backoff_and_cadence_envelope() {
     let r: u64 = kani::any();
     let s: u64 = kani::any();
@@ -186,9 +199,9 @@ fn k04_backoff_and_cadence_envelope() {
     if let Some(n) = next_eligible_ms(lim, retry) {
         assert!(n > lim);
     }
-    let min: u64 = kani::any();
-    let max: u64 = kani::any();
-    let k: u32 = kani::any();
+    let min: u64 = small16();
+    let max: u64 = small16();
+    let k: u32 = kani::any::<u16>() as u32;
     let p = poll_interval_ms(min, max, k);
     assert!(p <= max);
     if min < max {
@@ -199,13 +212,14 @@ fn k04_backoff_and_cadence_envelope() {
 // ---------- MATH-05 / MATH-11 qualification ----------
 
 #[kani::proof]
+#[kani::solver(cadical)]
 fn k05_wilson_kernel_never_overflows() {
-    let s: u32 = kani::any();
-    let n: u32 = kani::any();
-    let a: u16 = kani::any();
-    let b: u16 = kani::any();
-    let c: u16 = kani::any();
-    let d: u16 = kani::any();
+    let s: u32 = kani::any::<u8>() as u32;
+    let n: u32 = kani::any::<u8>() as u32;
+    let a: u16 = kani::any::<u8>() as u16;
+    let b: u16 = kani::any::<u8>() as u16;
+    let c: u16 = kani::any::<u8>() as u16;
+    let d: u16 = kani::any::<u8>() as u16;
     let r = wilson_lower_at_least(s, n, a, b, c, d);
     if r {
         assert!(n != 0 && s <= n && b != 0 && a < b && d != 0);
@@ -213,10 +227,11 @@ fn k05_wilson_kernel_never_overflows() {
 }
 
 #[kani::proof]
+#[kani::solver(cadical)]
 fn k11_publish_ladder_is_safe() {
     let opt: bool = kani::any();
-    let q: u32 = kani::any();
-    let t: u32 = kani::any();
+    let q: u32 = kani::any::<u8>() as u32;
+    let t: u32 = kani::any::<u8>() as u32;
     let conf: u32 = kani::any();
     let jev = any_jev();
     let act = decide_publish_action(opt, q, t, jev, conf);
@@ -232,6 +247,7 @@ fn k11_publish_ladder_is_safe() {
 // ---------- MATH-06 lifecycle ----------
 
 #[kani::proof]
+#[kani::solver(cadical)]
 fn k06_lifecycle_guards() {
     let from = any_op();
     let to = any_op();
@@ -252,6 +268,7 @@ fn k06_lifecycle_guards() {
 // ---------- MATH-07 calendar and freshness ----------
 
 #[kani::proof]
+#[kani::solver(cadical)]
 fn k07_days_in_month_bounds() {
     let y: u32 = kani::any();
     let m: u32 = kani::any();
@@ -260,6 +277,7 @@ fn k07_days_in_month_bounds() {
 }
 
 #[kani::proof]
+#[kani::solver(cadical)]
 fn k07_days_from_civil_consecutive() {
     let y: u32 = kani::any();
     let m: u32 = kani::any();
@@ -280,6 +298,7 @@ fn k07_days_from_civil_consecutive() {
 }
 
 #[kani::proof]
+#[kani::solver(cadical)]
 fn k07_civil_to_epoch_ms_in_range() {
     let r = civil_to_epoch_ms(kani::any(), kani::any(), kani::any(), kani::any(), kani::any(), kani::any(), kani::any());
     if let Some(ms) = r {
@@ -288,6 +307,7 @@ fn k07_civil_to_epoch_ms_in_range() {
 }
 
 #[kani::proof]
+#[kani::solver(cadical)]
 fn k07_freshness_and_prune() {
     let p: u64 = kani::any();
     let o: u64 = kani::any();
@@ -308,11 +328,12 @@ fn k07_freshness_and_prune() {
 // ---------- MATH-08 concentration ----------
 
 #[kani::proof]
+#[kani::solver(cadical)]
 fn k08_share_room_is_exact_maximum() {
     let cur: u64 = kani::any();
     let total: u64 = kani::any();
     let ready: u64 = kani::any();
-    kani::assume(total <= u32::MAX as u64 && cur <= total && ready <= u32::MAX as u64);
+    kani::assume(total <= u16::MAX as u64 && cur <= total && ready <= u16::MAX as u64);
     let (num, den) = if kani::any() {
         (SOURCE_SHARE_MAX_NUM, SOURCE_SHARE_MAX_DEN)
     } else {
@@ -332,12 +353,14 @@ fn k08_share_room_is_exact_maximum() {
 }
 
 #[kani::proof]
+#[kani::solver(cadical)]
 fn k08_allowance_respects_both_ceilings() {
     let src: u64 = kani::any();
     let fam: u64 = kani::any();
     let total: u64 = kani::any();
     let ready: u64 = kani::any();
-    kani::assume(total <= u32::MAX as u64 && ready <= u32::MAX as u64);
+    kani::assume(src <= u16::MAX as u64 && fam <= u16::MAX as u64);
+    kani::assume(total <= u16::MAX as u64 && ready <= u16::MAX as u64);
     let a = concentration_allowance(src, fam, total, ready);
     assert!(a.allowed <= ready);
     if a.status == AllowanceStatus::Allowed {
@@ -350,6 +373,7 @@ fn k08_allowance_respects_both_ceilings() {
 // ---------- MATH-12 health ----------
 
 #[kani::proof]
+#[kani::solver(cadical)]
 fn k12_attempt_classes_and_failover() {
     let st: u16 = kani::any();
     let ok: bool = kani::any();
@@ -374,14 +398,21 @@ fn k12_attempt_classes_and_failover() {
 // ---------- MATH-13 amdahl ----------
 
 #[kani::proof]
+#[kani::solver(cadical)]
 fn k13_amdahl_never_overflows() {
-    let r = amdahl_speedup(kani::any(), kani::any(), kani::any(), kani::any());
+    let r = amdahl_speedup(
+        kani::any::<u16>() as u32,
+        kani::any::<u16>() as u32,
+        kani::any::<u16>() as u32,
+        kani::any::<u16>() as u32,
+    );
     if let Some(s) = r {
         assert!(s.den > 0);
     }
 }
 
 #[kani::proof]
+#[kani::solver(cadical)]
 fn k13_amdahl_bounds_small() {
     let pn: u32 = kani::any::<u8>() as u32;
     let pd: u32 = kani::any::<u8>() as u32;
