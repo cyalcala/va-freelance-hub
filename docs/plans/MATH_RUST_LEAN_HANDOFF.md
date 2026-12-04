@@ -140,3 +140,11 @@ Next concrete steps (stay additive on `feat/math-wave1-foundation`; do not touch
 - `FunsExternal.lean` fills three Rust-std holes (`Option::eq`, `str::is_empty`, `str::eq`) with Aeneas.Std models. Re-fill from `FunsExternal_Template.lean` if the template gains new holes.
 - Charon's exact pin is the Aeneas-bundled binary. `env.sh` already puts `/workspace/vfh-toolchain/aeneas` first on `PATH`.
 - Local clone used `--filter=blob:none`; Git will fetch blobs on demand. Remote is GitHub, not SSM.
+
+## 7. Ops fixes shipped 2026-12-04 (branch `fix/ops-poll-storm-prune-lakepublish`)
+
+Plain TypeScript fixes; no Rust wiring and no D1 migrations.
+
+1. **"Poll storm" was a skip-log storm.** `needs_review`/`paused`/`deprecated` sources are never fetched (policy gates in `scrape.ts` skip them before any HTTP), but every scrape tick wrote one skipped, zero-count `source_fetch_events` row per source (about 17k rows/day plus 4 index entries each). `apps/web/src/lib/fetch-event-policy.ts` now records a dormant policy skip only on the first tick of each UTC day (00:00 to 00:10 UTC). Real fetches, failures, yields and every skip of an `allowed` source are still recorded on every tick. `fetchEventLog.suppressedDormant` shows how many were dropped. The MATH-04 backoff (`poll_interval_ms`) was not needed because no network polling was happening. The 10-minute cron was left as is: the 15-minute freshness target on `main` still depends on it.
+2. **Prune.** `/api/cron/prune` now deletes expired events in `LIMIT 1000` batches (at most 25 per run) using `apps/web/src/lib/event-retention.ts`. A retention failure keeps the archive result (HTTP 200, `eventRetention.ok=false` plus the D1 message, which the workflow raises as a warning). An archive failure returns 500 with `stage` and `detail`, so the next failure is diagnosable from the GHA log.
+3. **Lake publish fallback.** Raw publication is fenced (`RAW_LAKE_PUBLICATION_FENCED` in `scripts/lake/sync-to-d1.ts`). `scripts/gha/raw-publication-fence-probe.ts` reads that flag first, and while it is closed the workflow skips the GCP gate and every write step, so the run exits green within about a minute. When the fence is reopened (code change), the old gate path comes back unchanged.
