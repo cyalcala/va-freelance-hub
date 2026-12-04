@@ -53,6 +53,40 @@ export function nextEligibleMs(limitedMs: number, retryAtMs: number | null): num
 }
 
 /**
+ * Authoritative host hold after a rate limit at `limitedMs`:
+ * `max(limited + max(DAY, cadenceMinMs), retryAtMs)`. A Retry-After may only
+ * extend the hold, never shorten it below the daily cadence floor. Null when
+ * `limitedMs` or the floor instant is past the ISO range, or when any input is
+ * not a non-negative safe integer.
+ */
+export function hostHoldMs(
+  limitedMs: number,
+  retryAtMs: number | null,
+  cadenceMinMs: number,
+): number | null {
+  if (!isNonNegativeSafeInteger(limitedMs)) {
+    return null;
+  }
+  if (retryAtMs !== null && !isNonNegativeSafeInteger(retryAtMs)) {
+    return null;
+  }
+  if (!isNonNegativeSafeInteger(cadenceMinMs)) {
+    return null;
+  }
+  if (limitedMs > MATH04_MAX_ISO_MS) {
+    return null;
+  }
+  const hold = cadenceMinMs > MATH04_DEFAULT_HOST_COOLDOWN_MS
+    ? cadenceMinMs
+    : MATH04_DEFAULT_HOST_COOLDOWN_MS;
+  if (hold > MATH04_MAX_ISO_MS - limitedMs) {
+    return null;
+  }
+  const base = limitedMs + hold;
+  return retryAtMs !== null && retryAtMs > base ? retryAtMs : base;
+}
+
+/**
  * `clamp(min_ms * (1 + consecutive_empty), min_ms, max_ms)`. When the envelope is
  * inverted (`min_ms > max_ms`) the stricter `max_ms` wins. The product is
  * computed with BigInt so it can never lose precision.

@@ -299,5 +299,97 @@
    "consecutiveEmpty": 5,
    "expected": 600000
   }
+ ],
+ "hostHoldMs": [
+  {
+   "limitedMs": 10,
+   "retryAtMs": 3600010,
+   "cadenceMinMs": 0,
+   "expected": 86400010
+  },
+  {
+   "limitedMs": 10,
+   "retryAtMs": 86401010,
+   "cadenceMinMs": 0,
+   "expected": 86401010
+  },
+  {
+   "limitedMs": 10,
+   "retryAtMs": 86400010,
+   "cadenceMinMs": 0,
+   "expected": 86400010
+  },
+  {
+   "limitedMs": 10,
+   "retryAtMs": 86405010,
+   "cadenceMinMs": 172800000,
+   "expected": 172800010
+  },
+  {
+   "limitedMs": 10,
+   "retryAtMs": 172800010,
+   "cadenceMinMs": 172800000,
+   "expected": 172800010
+  },
+  {
+   "limitedMs": 10,
+   "retryAtMs": null,
+   "cadenceMinMs": 0,
+   "expected": 86400010
+  },
+  {
+   "limitedMs": 10,
+   "retryAtMs": null,
+   "cadenceMinMs": 172800000,
+   "expected": 172800010
+  },
+  {
+   "limitedMs": 0,
+   "retryAtMs": 0,
+   "cadenceMinMs": 172800000,
+   "expected": 172800000
+  },
+  {
+   "limitedMs": 253402214399999,
+   "retryAtMs": null,
+   "cadenceMinMs": 0,
+   "expected": 253402300799999
+  },
+  {
+   "limitedMs": 253402214399999,
+   "retryAtMs": 253402300799999,
+   "cadenceMinMs": 0,
+   "expected": 253402300799999
+  },
+  {
+   "limitedMs": 253402214399999,
+   "retryAtMs": 253402300799998,
+   "cadenceMinMs": 0,
+   "expected": 253402300799999
+  },
+  {
+   "limitedMs": 253402214400000,
+   "retryAtMs": null,
+   "cadenceMinMs": 0,
+   "expected": null
+  },
+  {
+   "limitedMs": 253402300799999,
+   "retryAtMs": null,
+   "cadenceMinMs": 0,
+   "expected": null
+  },
+  {
+   "limitedMs": 253402300800000,
+   "retryAtMs": null,
+   "cadenceMinMs": 0,
+   "expected": null
+  },
+  {
+   "limitedMs": 0,
+   "retryAtMs": null,
+   "cadenceMinMs": 9007199254740991,
+   "expected": null
+  }
  ]
 }

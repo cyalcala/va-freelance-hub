@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import {
   MATH04_DEFAULT_HOST_COOLDOWN_MS,
   MATH04_MAX_ISO_MS,
+  hostHoldMs,
   nextEligibleMs,
   parseMath04BackoffMode,
   pollIntervalMs,
@@ -33,10 +34,17 @@ interface PollVector {
   consecutiveEmpty: number;
   expected: number;
 }
+interface HostHoldVector {
+  limitedMs: number;
+  retryAtMs: number | null;
+  cadenceMinMs: number;
+  expected: number | null;
+}
 interface Vectors {
   retryAfterSecondsInstant: RetryVector[];
   nextEligibleMs: NextVector[];
   pollIntervalMs: PollVector[];
+  hostHoldMs: HostHoldVector[];
 }
 
 const vectors: Vectors = JSON.parse(
@@ -88,6 +96,62 @@ describe("MATH-04 Rust fixture parity", () => {
         actual: v.expected,
       });
     }
+  });
+
+  it("hostHoldMs matches every Rust host_hold_ms vector", () => {
+    expect(vectors.hostHoldMs.length).toBeGreaterThan(0);
+    for (const v of vectors.hostHoldMs) {
+      expect({
+        limitedMs: v.limitedMs,
+        retryAtMs: v.retryAtMs,
+        cadenceMinMs: v.cadenceMinMs,
+        actual: hostHoldMs(v.limitedMs, v.retryAtMs, v.cadenceMinMs),
+      }).toEqual({
+        limitedMs: v.limitedMs,
+        retryAtMs: v.retryAtMs,
+        cadenceMinMs: v.cadenceMinMs,
+        actual: v.expected,
+      });
+    }
+  });
+});
+
+describe("hostHoldMs proved invariants", () => {
+  function mulberry32(seed: number): () => number {
+    let state = seed >>> 0;
+    return () => {
+      state = (state + 0x6d2b79f5) | 0;
+      let t = Math.imul(state ^ (state >>> 15), 1 | state);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
+    };
+  }
+
+  it("never undercuts nextEligibleMs for 2000 seeded safe inputs", () => {
+    const nextRandom = mulberry32(0x4d415448);
+    const span = MAX + 2 * DAY + 1;
+    for (let i = 0; i < 2_000; i++) {
+      const limitedMs = Math.floor(nextRandom() * span);
+      const retryAtMs = nextRandom() < 0.5 ? null : Math.floor(nextRandom() * span);
+      const cadenceMinMs = Math.floor(nextRandom() * (3 * DAY + 1));
+      const hold = hostHoldMs(limitedMs, retryAtMs, cadenceMinMs);
+      const next = nextEligibleMs(limitedMs, retryAtMs);
+      if (hold !== null && next !== null) {
+        expect(hold).toBeGreaterThanOrEqual(next);
+      }
+    }
+  });
+
+  it("rejects unsafe, negative or fractional inputs", () => {
+    expect(hostHoldMs(-1, null, 0)).toBeNull();
+    expect(hostHoldMs(0, -1, 0)).toBeNull();
+    expect(hostHoldMs(0, null, -1)).toBeNull();
+    expect(hostHoldMs(1.5, null, 0)).toBeNull();
+    expect(hostHoldMs(0, 1.5, 0)).toBeNull();
+    expect(hostHoldMs(0, null, 1.5)).toBeNull();
+    expect(hostHoldMs(Number.MAX_SAFE_INTEGER + 1, null, 0)).toBeNull();
+    expect(hostHoldMs(0, Number.MAX_SAFE_INTEGER + 1, 0)).toBeNull();
+    expect(hostHoldMs(0, null, Number.MAX_SAFE_INTEGER + 1)).toBeNull();
   });
 });
 
