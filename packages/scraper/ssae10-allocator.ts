@@ -150,3 +150,61 @@ export function allocate(
 
   return { count, selected, hostCounts };
 }
+
+/**
+ * MATH-02 — bounded per-epoch admission ceiling. Mirrors
+ * `DEFAULT_POOL_CONFIG.maxDueWorkPerEpoch` in scripts/lake/candidate-pool.ts and
+ * `MAX_DUE_WORK_PER_EPOCH` in crates/vfh-math-core/src/queue.rs.
+ */
+export const MAX_DUE_WORK_PER_EPOCH = 200;
+
+/**
+ * Bounded admission: admit at most `cap` of the `due` work this epoch.
+ * A literal port of `queue::bounded_admission` (Lean `min`).
+ */
+export function boundedAdmission(due: number, cap: number): number {
+  assertSafeNonNegative(due, "due");
+  assertSafeNonNegative(cap, "cap");
+  return Math.min(due, cap);
+}
+
+/**
+ * One epoch of the MATH-02 backlog recurrence:
+ * `served = min(backlog + arrivals, cap)`,
+ * `backlog' = backlog + arrivals - served` (Lean `qstep`).
+ *
+ * `served` is the completions passed to `nextQueueDepth`, so this is exactly
+ * `next_queue_depth backlog arrivals (bounded_admission (backlog+arrivals) cap)`.
+ */
+export function backlogStep(
+  cap: number,
+  backlog: number,
+  arrivals: number,
+): { backlog: number; served: number } {
+  assertSafeNonNegative(cap, "cap");
+  assertSafeNonNegative(backlog, "backlog");
+  assertSafeNonNegative(arrivals, "arrivals");
+  const total = backlog + arrivals;
+  if (!Number.isSafeInteger(total)) {
+    throw new RangeError("backlog + arrivals must be a safe integer");
+  }
+  const served = Math.min(total, cap);
+  return { backlog: total - served, served };
+}
+
+/**
+ * SSAE-10 allocator with MATH-02 epoch admission: the allocator's `kMax` is
+ * `boundedAdmission(due, epochCap)`. Mirrors the Lean model theorem
+ * `alloc_respects_bounded_admission` (a model result, tested here, not a proof of this TS code): never more than `due` or
+ * `epochCap` candidates.
+ */
+export function allocateEpoch(
+  cands: readonly Candidate[],
+  budget: Resources,
+  due: number,
+  epochCap: number,
+  hostCap: number,
+  hostSlots: number,
+): Allocation | null {
+  return allocate(cands, budget, boundedAdmission(due, epochCap), hostCap, hostSlots);
+}
