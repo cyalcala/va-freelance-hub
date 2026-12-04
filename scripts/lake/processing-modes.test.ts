@@ -23,6 +23,7 @@ import {
 } from "./processing-modes";
 import {
   CURRENT_VERSIONS,
+  materialDigestsChanged,
   selectProcessingMode,
   type Dependency,
   type SourceMemoryRecord,
@@ -360,6 +361,197 @@ describe("SSAE-07 exclusive mode selection (MATH-10, MATH-06)", () => {
       const decided = decideProcessingMode({ record, cache, now: NOW }).mode;
       expect(decided).toBe(rankerMode);
     }
+  });
+});
+
+// ─── F-W2-1: digest-aware processing mode via the cached material digests ──────
+
+describe("F-W2-1: digest-aware processing mode via cached material digests", () => {
+  const baseDigests = {
+    fingerprint_hash: "fp-1",
+    content_hash: "body-1",
+    description_hash: null,
+    policy_hash: "pol-1",
+  };
+
+  it("F-W2-1: a changed fingerprint withdraws a cached REUSE in favor of BOUNDED_REPLAY", () => {
+    const decision = decideProcessingMode({
+      record: createBaseRecord({ material_digests: { ...baseDigests, fingerprint_hash: "fp-2" } }),
+      cache: createValidCache(),
+      now: NOW,
+      cached_digests: { ...baseDigests },
+    });
+    expect(decision.mode).toBe("BOUNDED_REPLAY");
+    expect(decision.disposition).toBe("REPLAY_AFFECTED_COHORT");
+    expect(decision.dependencies).toEqual(["IDENTITY"]);
+    expect(decision.reasons.join(" ")).toContain("digest");
+  });
+
+  it("F-W2-1: a changed content digest withdraws a cached REUSE in favor of BOUNDED_REPLAY", () => {
+    const decision = decideProcessingMode({
+      record: createBaseRecord({ material_digests: { ...baseDigests, content_hash: "body-2" } }),
+      cache: createValidCache(),
+      now: NOW,
+      cached_digests: { ...baseDigests },
+    });
+    expect(decision.mode).toBe("BOUNDED_REPLAY");
+    expect(decision.disposition).toBe("REPLAY_AFFECTED_COHORT");
+    expect(decision.dependencies).toEqual(["IDENTITY"]);
+    expect(decision.reasons.join(" ")).toContain("digest");
+  });
+
+  it("F-W2-1: unchanged material digests keep the durable REUSE", () => {
+    const decision = decideProcessingMode({
+      record: createBaseRecord(),
+      cache: createValidCache(),
+      now: NOW,
+      cached_digests: { ...baseDigests },
+    });
+    expect(decision.mode).toBe("REUSE");
+    expect(decision.disposition).toBe("REUSE_DURABLE_RESULT");
+    expect(decision.dependencies).toBeNull();
+  });
+
+  it("F-W2-1: absent or null cached digests are identical to the legacy decision", () => {
+    const record = createBaseRecord();
+    const cache = createValidCache();
+    const legacy = decideProcessingMode({ record, cache, now: NOW });
+    expect(decideProcessingMode({ record, cache, now: NOW, cached_digests: null })).toEqual(legacy);
+    expect(decideProcessingMode({ record, cache, now: NOW, cached_digests: undefined })).toEqual(legacy);
+  });
+
+  it("F-W2-1: an opt-out outranks a cached digest change", () => {
+    const decision = decideProcessingMode({
+      record: createBaseRecord({
+        publication_state: { ...createBaseRecord().publication_state, opt_out: true },
+        material_digests: { ...baseDigests, fingerprint_hash: "fp-2" },
+      }),
+      cache: createValidCache(),
+      now: NOW,
+      cached_digests: { ...baseDigests },
+    });
+    expect(decision.mode).toBe("BOUNDED_REPLAY");
+    expect(decision.invalidators).toContain("OPT_OUT");
+    expect(decision.reasons.join(" ")).toContain("opted out");
+  });
+
+  it("F-W2-1: a digest change without replay coverage requires an owned hold, not a replay claim", () => {
+    const base = createBaseRecord();
+    const decision = decideProcessingMode({
+      record: createBaseRecord({
+        material_digests: { ...baseDigests, content_hash: "body-2" },
+        replay_coverage: { ...base.replay_coverage, can_replay_triage: false },
+      }),
+      cache: createValidCache(),
+      now: NOW,
+      cached_digests: { ...baseDigests },
+    });
+    expect(decision.mode).toBe("FULL");
+    expect(decision.disposition).toBe("HOLD_NEEDS_PERMITTED_ACQUISITION");
+    expect(decision.reasons.join(" ")).toContain("digest");
+    expect(decision.reasons.join(" ")).toContain("can_replay_triage");
+  });
+
+  it("F-W2-1: a closed hard gate never yields durable reuse or a REUSE mode on a digest change", () => {
+    const decision = decideProcessingMode({
+      record: createBaseRecord({
+        material_digests: { ...baseDigests, content_hash: "body-2" },
+        health_rollup: { ...createBaseRecord().health_rollup, robots_allows: false },
+      }),
+      cache: createValidCache(),
+      now: NOW,
+      cached_digests: { ...baseDigests },
+    });
+    expect(decision.feasibility.permitted).toBe(false);
+    expect(decision.mode).toBe("BOUNDED_REPLAY");
+    expect(decision.disposition).toBe("REPLAY_AFFECTED_COHORT");
+  });
+
+  it("F-W2-1: a version mismatch outranks a cached digest change", () => {
+    const decision = decideProcessingMode({
+      record: createBaseRecord(),
+      cache: withVersions({ jev_version: "jev-1.14", processor_version: "capability-registry@2.0.0" }),
+      now: NOW,
+      cached_digests: { ...baseDigests, fingerprint_hash: "fp-2", content_hash: "body-2" },
+    });
+    expect(decision.mode).toBe("REINDEX");
+    expect(decision.invalidators).toContain("VERSION_MISMATCH");
+  });
+});
+
+// ─── F-W2-1: digest-aware processing mode property (seeded PRNG) ───────────────
+
+const ALL_PROCESSING_MODES = ["FULL", "REINDEX", "REUSE", "BOUNDED_REPLAY"] as const;
+
+function mulberry32(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+describe("F-W2-1: digest-aware processing mode property", () => {
+  it("F-W2-1: decideProcessingMode returns one of the exclusive modes and never REUSEs on a digest change", () => {
+    const rand = mulberry32(20261004);
+    const seen = new Set<string>();
+    for (let i = 0; i < 1000; i++) {
+      const record = createBaseRecord({
+        source_id: `f2-1-prop-${i}`,
+        material_digests: {
+          fingerprint_hash: `fp-${Math.floor(rand() * 1000)}`,
+          content_hash: `body-${Math.floor(rand() * 1000)}`,
+          description_hash: rand() < 0.5 ? null : `desc-${Math.floor(rand() * 1000)}`,
+          policy_hash: `pol-${Math.floor(rand() * 1000)}`,
+        },
+      });
+      const roll = rand();
+      const cachedDigests =
+        roll < 0.2
+          ? null
+          : roll < 0.45
+            ? { ...record.material_digests }
+            : {
+              fingerprint_hash: `fp-${Math.floor(rand() * 1000)}`,
+              content_hash: `body-${Math.floor(rand() * 1000)}`,
+              description_hash: rand() < 0.5 ? null : `desc-${Math.floor(rand() * 1000)}`,
+              policy_hash: `pol-${Math.floor(rand() * 1000)}`,
+            };
+      if (rand() < 0.3) {
+        record.health_rollup = { ...record.health_rollup, robots_allows: false };
+      }
+      if (rand() < 0.2) {
+        record.replay_coverage = { ...record.replay_coverage, can_replay_geo_gate: false };
+      }
+      const cache = createValidCache({
+        stored_versions: rand() < 0.25 ? { ...CURRENT_VERSIONS, geo_gate_version: "geoGate@2026-09-01" } : { ...CURRENT_VERSIONS },
+      });
+      const decision = decideProcessingMode({ record, cache, now: NOW, cached_digests: cachedDigests });
+
+      expect(ALL_PROCESSING_MODES).toContain(decision.mode);
+      const digestsDiffer = cachedDigests != null && materialDigestsChanged(record.material_digests, cachedDigests);
+      if (digestsDiffer) {
+        expect(decision.mode).not.toBe("REUSE");
+      }
+      if (!decision.feasibility.permitted) {
+        // a closed hard gate never authorizes durable reuse
+        expect(decision.disposition).not.toBe("REUSE_DURABLE_RESULT");
+      }
+      if (decision.mode === "BOUNDED_REPLAY" && digestsDiffer) {
+        // a replay is only claimed when the entity's replay coverage supports it
+        expect(record.replay_coverage.missing_fields.length).toBe(0);
+      }
+      seen.add(`${decision.mode}/${decision.disposition}`);
+      if (digestsDiffer && !record.replay_coverage.can_replay_geo_gate && decision.invalidators.length === 0) {
+        expect(decision.mode).toBe("FULL");
+      }
+    }
+    // the generator must actually reach replay, durable reuse and deferral
+    expect(seen.has("BOUNDED_REPLAY/REPLAY_AFFECTED_COHORT")).toBe(true);
+    expect(seen.has("REUSE/REUSE_DURABLE_RESULT")).toBe(true);
+    expect(seen.has("REUSE/DEFERRED_NO_ACTION")).toBe(true);
   });
 });
 

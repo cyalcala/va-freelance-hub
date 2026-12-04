@@ -27,9 +27,12 @@
 import {
   CURRENT_VERSIONS,
   evaluateFeasibility,
+  materialDigestsChanged,
   selectProcessingMode,
+  selectProcessingModeWithDigests,
   type Dependency,
   type FeasibilityGate,
+  type MaterialDigests,
   type ProcessingMode,
   type SourceMemoryRecord,
   type VersionDeps,
@@ -223,6 +226,11 @@ export interface ModeDecisionInput {
   safety_invalidation?: boolean;
   /** Ranking/index context changed: re-derive indexes without re-acquisition. */
   index_context_changed?: boolean;
+  /**
+   * Digest snapshot the cached decision was produced under. null/absent means no
+   * snapshot was recorded, in which case the legacy selector behaviour applies.
+   */
+  cached_digests?: MaterialDigests | null;
 }
 
 /** Restrictive dependencies can change already-served records and their clocks. */
@@ -256,7 +264,7 @@ export function decideProcessingMode(input: ModeDecisionInput): ProcessingModeDe
   const currentVersions = input.currentVersions ?? CURRENT_VERSIONS;
   const validity = evaluateCacheValidity(cache, currentVersions, now);
   const feasibility = evaluateFeasibility(record, now);
-  const upstream = selectProcessingMode(record, currentVersions);
+  const upstream = selectProcessingModeWithDigests(record, currentVersions, input.cached_digests);
 
   const base = {
     source_id: record.source_id,
@@ -369,6 +377,41 @@ export function decideProcessingMode(input: ModeDecisionInput): ProcessingModeDe
   }
 
   // 5. Cache valid, no invalidation: durable reuse, subject to hard feasibility.
+  // F-W2-1: a cached decision produced under different material digests is not
+  // content-valid, so durable reuse is withdrawn. Authority/withdrawal/opt-out/
+  // expiry/version invalidations above keep precedence. Like step 1 (and step 3's
+  // targeted replay) the re-evaluation runs over stored evidence, so it precedes
+  // the acquisition feasibility gate; but, exactly as in step 1, a bounded replay
+  // is only claimed when the entity's replay coverage supports it, otherwise an
+  // owned hold / permitted acquisition is required (orchestrator review).
+  if (input.cached_digests != null && materialDigestsChanged(record.material_digests, input.cached_digests)) {
+    const digestReason = "Material digest changed - cached mode is not content-valid";
+    const missing = missingReplayEvidence(record);
+    if (missing.length > 0) {
+      return {
+        ...base,
+        mode: "FULL",
+        disposition: "HOLD_NEEDS_PERMITTED_ACQUISITION",
+        reasons: [
+          ...reasons,
+          ...validity.reasons,
+          digestReason,
+          `bounded replay is not supported for this entity (missing: ${missing.join(", ")}); permitted acquisition or an owned hold is required`,
+        ],
+        invalidators,
+        dependencies: null,
+      };
+    }
+    return {
+      ...base,
+      mode: "BOUNDED_REPLAY",
+      disposition: "REPLAY_AFFECTED_COHORT",
+      reasons: [...reasons, ...validity.reasons, digestReason],
+      invalidators,
+      dependencies: ["IDENTITY"],
+    };
+  }
+
   if (!feasibility.permitted) {
     return {
       ...base,

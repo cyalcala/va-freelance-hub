@@ -16,6 +16,7 @@ import {
   DEFAULT_RANKER_CONFIG,
   type SourceMemoryRecord,
   type RankerInput,
+  type MaterialDigests,
   type ProcessingMode,
   CURRENT_VERSIONS,
 } from "./source-ranker";
@@ -489,5 +490,63 @@ describe("SSAE-03 Source Ranker — Version Dependency Invalidation", () => {
     const record = createBaseRecord({ version_deps: { ...CURRENT_VERSIONS, processor_version: "unknown" } });
     const { mode } = selectProcessingMode(record, CURRENT_VERSIONS);
     expect(mode).toBe("FULL");
+  });
+});
+
+describe("SSAE-03 Source Ranker — F-W2-1 digest-aware cached decisions", () => {
+  const concentration = { sourceShares: {}, familyShares: {} };
+  const epoch = new Date().toISOString();
+
+  it("F-W2-1: rankSources upgrades a cached REUSE to BOUNDED_REPLAY when the cached digest changed (content)", () => {
+    const base = createBaseRecord();
+    const output = rankSources({
+      sources: [base],
+      currentConcentration: concentration,
+      epochTimestamp: epoch,
+      cachedDigests: {
+        "test-source": { ...base.material_digests, content_hash: "changed-content" },
+      },
+    });
+    expect(output.ranked[0].processing_mode).toBe("BOUNDED_REPLAY");
+    expect(output.ranked[0].dependencies).toEqual(["IDENTITY"]);
+  });
+
+  it("F-W2-1: rankSources upgrades a cached REUSE to BOUNDED_REPLAY when the cached digest changed (fingerprint)", () => {
+    const base = createBaseRecord();
+    const output = rankSources({
+      sources: [base],
+      currentConcentration: concentration,
+      epochTimestamp: epoch,
+      cachedDigests: {
+        "test-source": { ...base.material_digests, fingerprint_hash: "changed-fingerprint" },
+      },
+    });
+    expect(output.ranked[0].processing_mode).toBe("BOUNDED_REPLAY");
+    expect(output.ranked[0].dependencies).toEqual(["IDENTITY"]);
+  });
+
+  it("F-W2-1: rankSources keeps REUSE when the cached digests are unchanged", () => {
+    const base = createBaseRecord();
+    const output = rankSources({
+      sources: [base],
+      currentConcentration: concentration,
+      epochTimestamp: epoch,
+      cachedDigests: {
+        "test-source": { ...base.material_digests },
+      },
+    });
+    expect(output.ranked[0].processing_mode).toBe("REUSE");
+  });
+
+  it("F-W2-1: rankSources without cached digests is identical to the legacy classification", () => {
+    const base = createBaseRecord();
+    const input: RankerInput = {
+      sources: [base],
+      currentConcentration: concentration,
+      epochTimestamp: epoch,
+    };
+    const legacy = rankSources(input);
+    const stamped = rankSources({ ...input, cachedDigests: undefined });
+    expect(stamped).toEqual(legacy);
   });
 });

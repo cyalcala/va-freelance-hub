@@ -222,6 +222,12 @@ export interface RankerInput {
   currentConcentration: { sourceShares: Record<string, number>; familyShares: Record<string, number> };
   epochTimestamp: string;
   config?: Partial<RankerConfig>;
+  /**
+   * Digest snapshot each source's cached decision was produced under, keyed by
+   * source_id. Absent means no snapshot was recorded, in which case the legacy
+   * selector behaviour applies unchanged.
+   */
+  cachedDigests?: Record<string, MaterialDigests>;
 }
 
 /** Ranker output */
@@ -535,8 +541,12 @@ export function rankSources(input: RankerInput): RankerOutput {
     // Evaluate feasibility
     const feasibility = evaluateFeasibility(record, now);
 
-    // Select processing mode
-    const { mode, reason: modeReason, dependencies } = selectProcessingMode(record, currentVersions);
+    // Select processing mode (F-W2-1: digest-aware, upgrade a cached REUSE on material change)
+    const { mode, reason: modeReason, dependencies } = selectProcessingModeWithDigests(
+      record,
+      currentVersions,
+      input.cachedDigests?.[record.source_id],
+    );
 
     // Check cold revisit
     const cold = checkColdRevisit(record, config, now);
