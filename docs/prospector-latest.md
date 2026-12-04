@@ -1,12 +1,12 @@
 # Prospector Latest
 
-Date: 2026-12-03
-Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/47055119967
+Date: 2026-12-04
+Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/47292563008
 
 | Metric | Value |
 | --- | ---: |
-| Candidates considered | 4 |
-| Auto-added this run | 0 |
+| Candidates considered | 5 |
+| Auto-added this run | 1 |
 | Backlog remaining (drains next runs) | 0 |
 | Review-only (untrusted source) | 4 |
 | Rejected for quality | 0 |
@@ -23,7 +23,7 @@ Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/47055119
 
 ## Auto-added companies
 
-- (none this run)
+- Netrix Global
 
 ## Durable candidate queue (SP-06, non-publishing)
 
