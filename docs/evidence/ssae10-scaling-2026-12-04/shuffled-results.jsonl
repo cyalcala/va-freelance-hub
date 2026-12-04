@@ -1,0 +1,4 @@
+{"n":1000,"shuffled":true,"sortMs":0.538,"allocateMs":0.583,"selected":479}
+{"n":10000,"shuffled":true,"sortMs":2.714,"allocateMs":0.57,"selected":1281}
+{"n":100000,"shuffled":true,"sortMs":47.693,"allocateMs":3.472,"selected":2000}
+{"n":1000000,"shuffled":true,"sortMs":604.421,"allocateMs":101.609,"selected":2000}
