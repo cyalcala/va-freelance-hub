@@ -200,3 +200,34 @@ spot-checked `MASTER_EXECUTION_PLAN.md:459`, `PH_REMOTE_SOURCE_PRIORITY_STRATEGY
 Markdown). Result: **no Exa reservoir exists in committed evidence**; every
 Exa-specific count is NOT IN REPO. Live numbers need bounded read-only Turso/D1
 queries (listed in the audit, not executed: no credentials on the box).
+
+### Update 2026-12-04 16:00 PHT: state changes since the matrix above
+
+The §2a rows above are the 13:xx snapshot. These rows supersede them:
+
+| Card / item | Implemented | Verified | Integrated | Flag | Evidence |
+|---|---|---|---|---|---|
+| SSAE-10 allocator | YES: `crates/vfh-math-core/src/allocator.rs`, `packages/scraper/ssae10-allocator.ts` | YES: Rust tests, Kani `k10` (n=3), Lean fold-model soundness, canonical-order uniqueness, 71 Rust→TS parity vectors, mutation checks | NO: no production caller | none (advisory) | PR #339 (bb93dfe), deploy 47292563008 success |
+| F-W2-1 digest-aware callers (SSAE-07/03) | YES: `decideProcessingMode` and `rankSources` take optional cached digests | YES: targeted and seeded-property tests, mutation 5/2/2. The Lean theorem covers the Rust selector, not these TS callers. | SSAE scripts only; no production runtime caller | none (input absent → legacy) | PR #340 (9765f70), deploy success |
+| MATH-02 queue/backpressure for SSAE-10 | YES: Lean `qstep`/`qrun`; TS `boundedAdmission`, `backlogStep`, `allocateEpoch` | YES: 7 new Lean theorems (AXIOMS OK 107), TS parity with `nextQueueDepth` | NO | none | PR #341 |
+| Flag inventory | n/a | citations checked | n/a | MATH04/05/08 off by default and not set in the repo; no SSAE flag | `docs/audits/2026-12-04-SHADOW-FLAG-INVENTORY.md` |
+| MATH-13 cost recon | inputs only | citations checked | n/a | n/a | `docs/audits/2026-12-04-MATH13-COST-MODEL-RECON.md`. Live allowances UNKNOWN (no credentials). |
+
+**MATH-02 drain bound (proved over the model plus the extracted kernels).** With a per-epoch cap `c` and arrivals `a_t ≤ c − δ`, a backlog `Q` empties within ⌈Q/δ⌉ epochs (`qrun_drains`). If `a_t ≥ c`, the backlog never shrinks (`qstep_no_slack`). In that case MATH-02 reports UNSTABLE (ρ ≥ 1); the cap must not hide it.
+
+**F-W2-1 review correction.** OpenCode's first version returned BOUNDED_REPLAY on a digest change even when the entity lacks replay coverage. It now returns FULL + HOLD_NEEDS_PERMITTED_ACQUISITION in that case, which mirrors step 1. The hard feasibility gate keeps the pre-existing semantics: replay over stored evidence precedes the acquisition gate, as in steps 1 and 3.
+
+**Next commands.** Run the formal check in the main checkout:
+
+```bash
+cd /workspace/vfh-math-work
+bash scripts/verify-math-all.sh   # expect AXIOMS OK 107, Kani 19/19, MATH VERIFY ALL OK
+```
+
+Run the project gate in any worktree:
+
+```bash
+REPO=<worktree> /workspace/vfh-math-work-notes/run-checks.sh <label>
+```
+
+In the gate, the `hunter-workflow-response` "native fixture … Bun binaries" failure is environmental on a fresh worktree: bun resolves through the pnpm shim path. CI passes.
