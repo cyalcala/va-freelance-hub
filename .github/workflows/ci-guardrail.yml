@@ -110,8 +110,10 @@ jobs:
           # These exact operational inputs do not enter the Pages/Worker bundle
           # or D1 schema. Astra is agent memory; source-economics is a read-only
           # report CLI, consumed only by its diagnostics/snapshot workflow/tests.
+          # crates/, proofs/, specs/ and the math verify scripts are the offline
+          # formal-verification tree; they are not part of Pages, Workers, or D1.
           # Unlisted text/diagnostic paths keep their existing classification.
-          if git diff --name-only "$BEFORE" "$CURRENT" | grep -qvE '(^docs/|.*\.md$|^\.github/workflows/|^\.github/actions/persist-generated-report/|^scripts/gha/persist-generated-report\.sh$|^scripts/gha/harvest\.ts$|^astra777\.txt$|^scripts/diagnostics/source-economics\.ts$|(^|/)[^/]+\.(test|spec)\.[cm]?[jt]sx?$)'; then
+          if git diff --name-only "$BEFORE" "$CURRENT" | grep -qvE '(^docs/|.*\.md$|^\.github/workflows/|^\.github/actions/persist-generated-report/|^scripts/gha/persist-generated-report\.sh$|^scripts/gha/harvest\.ts$|^astra777\.txt$|^scripts/diagnostics/source-economics\.ts$|^crates/|^proofs/|^specs/|^scripts/verify-math-[^/]*\.sh$|^scripts/lean-print-axioms\.sh$|^\.gitignore$|(^|/)[^/]+\.(test|spec)\.[cm]?[jt]sx?$)'; then
             echo "deployable=true" >> "$GITHUB_OUTPUT"
           else
             echo "deployable=false" >> "$GITHUB_OUTPUT"
