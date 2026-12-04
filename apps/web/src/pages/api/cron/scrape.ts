@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { getDb, opportunities, sourceFetchState, sourceFetchEvents, vaDirectory, type NewOpportunity, type SourceFetchState } from "@va-hub/db";
 import { isNotNull, isNull, or, and, inArray, eq, lt, asc, gte, desc, sql } from "drizzle-orm";
+import { selectFetchEventsToRecord } from "@/lib/fetch-event-policy";
 import { normalizeUtcIso, nowUtcIso } from "@/lib/time";
 import { isAuthorized } from "@/lib/auth";
 import {
@@ -1870,6 +1871,8 @@ interface FetchEventLogResult {
   recorded: number;
   failedBatches: number;
   errors: string[];
+  /** Dormant policy skips not written this tick (see lib/fetch-event-policy). */
+  suppressedDormant: number;
 }
 
 // source_fetch_events rows bind 18 SQL variables each (added 6 robots columns
@@ -1880,12 +1883,13 @@ interface FetchEventLogResult {
 // response so Hunter can annotate regressions.
 const FETCH_EVENT_COLUMNS = 19;
 
-async function recordSourceFetchEvents(
+export async function recordSourceFetchEvents(
   db: AppDb,
   results: any[],
   observedAt: string
 ): Promise<FetchEventLogResult> {
-  const events = results.map(r => ({
+  const { toRecord, suppressedDormant } = selectFetchEventsToRecord(results, observedAt);
+  const events = toRecord.map(r => ({
     sourceId: r.sourceId ?? r.sourceName,
     sourceName: r.sourceName,
     sourceType: r.sourceType,
@@ -1915,6 +1919,7 @@ async function recordSourceFetchEvents(
     recorded: 0,
     failedBatches: 0,
     errors: [],
+    suppressedDormant,
   };
   if (events.length === 0) return outcome;
 
@@ -1928,7 +1933,7 @@ async function recordSourceFetchEvents(
       console.warn(`[api/cron/scrape] Failed to record a batch of ${batch.length} source fetch events:`, errorMessage(error));
     }
   }
-  console.log(`[api/cron/scrape] Recorded ${outcome.recorded}/${outcome.attempted} source fetch events (${outcome.failedBatches} failed batches).`);
+  console.log(`[api/cron/scrape] Recorded ${outcome.recorded}/${outcome.attempted} source fetch events (${outcome.failedBatches} failed batches; ${suppressedDormant} dormant policy skips not logged).`);
   return outcome;
 }
 
