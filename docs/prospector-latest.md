@@ -1,12 +1,12 @@
 # Prospector Latest
 
 Date: 2026-12-08
-Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/47966651740
+Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/48127621907
 
 | Metric | Value |
 | --- | ---: |
-| Candidates considered | 5 |
-| Auto-added this run | 1 |
+| Candidates considered | 4 |
+| Auto-added this run | 0 |
 | Backlog remaining (drains next runs) | 0 |
 | Review-only (untrusted source) | 4 |
 | Rejected for quality | 0 |
@@ -18,12 +18,12 @@ Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/47966651
 | Durable candidates skipped (duplicate) | 66 |
 | Durable candidates skipped (opt-out) | 0 |
 | Candidate backlog (needs_review/candidate) | 56 |
-| Candidate overdue (past 14d deadline) | 49 |
+| Candidate overdue (past 14d deadline) | 56 |
 | Candidate anomaly guard | false |
 
 ## Auto-added companies
 
-- Pulse iD
+- (none this run)
 
 ## Durable candidate queue (SP-06, non-publishing)
 
