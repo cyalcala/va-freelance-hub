@@ -1,14 +1,14 @@
 # Prospector Latest
 
-Date: 2026-12-07
-Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/47776286657
+Date: 2026-12-08
+Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/47966651740
 
 | Metric | Value |
 | --- | ---: |
-| Candidates considered | 4 |
+| Candidates considered | 5 |
 | Auto-added this run | 1 |
 | Backlog remaining (drains next runs) | 0 |
-| Review-only (untrusted source) | 3 |
+| Review-only (untrusted source) | 4 |
 | Rejected for quality | 0 |
 | ATS proposals filed | 0 |
 | Mass-add guard tripped | false |
@@ -23,7 +23,7 @@ Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/47776286
 
 ## Auto-added companies
 
-- FinStrat Management
+- Pulse iD
 
 ## Durable candidate queue (SP-06, non-publishing)
 
