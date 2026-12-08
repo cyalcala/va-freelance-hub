@@ -1,7 +1,7 @@
 # Directory Enrichment — Latest
 
-Date: 2026-12-07
-Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/47837048534
+Date: 2026-12-08
+Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/47987460447
 
 | Metric | Value |
 | --- | ---: |
@@ -13,4 +13,4 @@ Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/47837048
 
 ## Enrichment details
 
-- #1087 FinStrat Management: auto-verified (2 verified, 2 PH-eligible jobs)
+- #1088 Pulse iD: auto-verified (2 verified, 2 PH-eligible jobs)
