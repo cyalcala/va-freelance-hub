@@ -1,12 +1,12 @@
 # Prospector Latest
 
-Date: 2026-12-11
-Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/48751691152
+Date: 2026-12-12
+Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/48938248239
 
 | Metric | Value |
 | --- | ---: |
-| Candidates considered | 6 |
-| Auto-added this run | 2 |
+| Candidates considered | 4 |
+| Auto-added this run | 0 |
 | Backlog remaining (drains next runs) | 0 |
 | Review-only (untrusted source) | 4 |
 | Rejected for quality | 0 |
@@ -23,8 +23,7 @@ Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/48751691
 
 ## Auto-added companies
 
-- Level AI
-- Grouse Software Labs Inc
+- (none this run)
 
 ## Durable candidate queue (SP-06, non-publishing)
 
