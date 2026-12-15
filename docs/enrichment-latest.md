@@ -1,7 +1,7 @@
 # Directory Enrichment — Latest
 
-Date: 2026-12-14
-Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/49378355129
+Date: 2026-12-15
+Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/49676295906
 
 | Metric | Value |
 | --- | ---: |
@@ -13,4 +13,13 @@ Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/49378355
 
 ## Enrichment details
 
-- (none this run)
+- #1095 CFRA Research: error: Failed query: 
+          SELECT
+            COUNT(CASE WHEN ph_eligibility = 'eligible_verified' THEN 1 END) AS verified_jobs,
+            COUNT(*) AS total_ph_jobs
+          FROM opportunities
+          WHERE LOWER(company) = LOWER(?)
+            AND is_active = 1
+            AND ph_eligibility IN ('eligible_verified', 'eligible_likely')
+        
+params: CFRA Research
