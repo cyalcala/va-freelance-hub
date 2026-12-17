@@ -1,7 +1,7 @@
 # Source Health Latest
 
-Date: 2026-12-16
-Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/49798342599
+Date: 2026-12-17
+Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/50001010221
 Window: last 24 hours of source_fetch_events
 
 Derived from D1, not from a single workflow's artifact, so it
@@ -10,103 +10,102 @@ covers every scrape regardless of which clock triggered it.
 ## Summary
 
 - Sources seen: 81
-- Sources with at least one failed attempt: 8
-- Total items seen: 68213
+- Sources with at least one failed attempt: 7
+- Total items seen: 56568
 
 ## Per-Source (last 24h)
 
 | Source | Type | Compliance | Attempts | OK | Skipped | Items | Last Attempt |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| ashby:amplify | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| ashby:ashby | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| ashby:camunda | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| ashby:circulareconomysystems | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| ashby:cubic3 | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| ashby:flipper | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| ashby:foundry-for-good | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| ashby:getground | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| ashby:gradient | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| ashby:luxor | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| ashby:molecule | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| ashby:multiplymii | ATS | paused | 29 | 29 | 0 | 1282 | 2026-12-16T11:50:59.941Z |
-| ashby:payscale | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| ashby:railway | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| ashby:scalemath | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| ashby:supabase | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| ashby:the-studio | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| ashby:tremendous | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| ashby:trust-wallet | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| ashby:whippy | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| authentic-jobs | RSS | paused | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| breezy:20four7va | ATS | paused | 31 | 31 | 2 | 3190 | 2026-12-16T11:50:59.941Z |
-| breezy:remote-craft | ATS | paused | 29 | 29 | 0 | 435 | 2026-12-16T11:50:59.941Z |
-| breezy:sourcefit | ATS | paused | 29 | 29 | 0 | 3049 | 2026-12-16T11:50:59.941Z |
-| breezy:time-etc | ATS | paused | 29 | 29 | 0 | 29 | 2026-12-16T11:50:59.941Z |
-| breezy:vaaphilippines-recruitment | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| breezy:value-virtual-assistants | ATS | paused | 29 | 29 | 0 | 290 | 2026-12-16T11:50:59.941Z |
-| breezy:yokly | ATS | paused | 29 | 29 | 0 | 232 | 2026-12-16T11:50:59.941Z |
-| dribbble | RSS | paused | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| greenhouse:canonical | ATS | paused | 29 | 29 | 0 | 9251 | 2026-12-16T11:50:59.941Z |
-| greenhouse:ghost | ATS | paused | 29 | 29 | 0 | 116 | 2026-12-16T11:50:59.941Z |
-| greenhouse:gitlab | ATS | paused | 29 | 29 | 0 | 6741 | 2026-12-16T11:50:59.941Z |
-| greenhouse:grafanalabs | ATS | paused | 29 | 29 | 0 | 3455 | 2026-12-16T11:50:59.941Z |
-| greenhouse:nearform | ATS | paused | 29 | 29 | 0 | 628 | 2026-12-16T11:50:59.941Z |
-| greenhouse:remotecom | ATS | paused | 29 | 29 | 0 | 0 | 2026-12-16T11:50:59.941Z |
-| hammerjack | RSS | allowed | 187 | 187 | 158 | 1846 | 2026-12-16T12:30:59.849Z |
-| jobicy-admin-support-apac | RSS | allowed | 187 | 187 | 158 | 135 | 2026-12-16T12:30:59.849Z |
-| jobicy-supporting-apac | RSS | allowed | 187 | 187 | 158 | 1160 | 2026-12-16T12:30:59.849Z |
-| jobspresso | RSS | paused | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| lever:applydigital | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| lever:audinate | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| lever:beaverprocess | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| lever:brafton | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| lever:brevo | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| lever:decilegroup | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| lever:deliverect | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| lever:gushwork | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| lever:jetsupport | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| lever:lwolf | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| lever:nibiru | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| lever:outsourcedstaff | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| lever:parcelvision | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| lever:piccollage | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| lever:repurposeglobal | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| lever:snappr | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| lever:tenna | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| lever:truezerotech | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| lever:vacancies | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| lever:vaultoutsourcing | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| lever:willowinc | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| onlinejobs-ph | HTML | paused | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| problogger | RSS | paused | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| real-work-from-anywhere | RSS | allowed | 187 | 187 | 158 | 1450 | 2026-12-16T12:30:59.849Z |
-| remote-co | RSS | paused | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| remote-ok | JSON | allowed | 187 | 186 | 158 | 1255 | 2026-12-16T12:30:59.849Z |
-| remotive | RSS | allowed | 187 | 187 | 0 | 2244 | 2026-12-16T12:30:59.849Z |
-| we-work-remotely | RSS | allowed | 187 | 187 | 0 | 18700 | 2026-12-16T12:30:59.849Z |
-| workable:coconutva | ATS | paused | 30 | 25 | 2 | 851 | 2026-12-16T11:30:59.997Z |
-| workable:connectos | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| workable:crewbloom | ATS | paused | 29 | 27 | 0 | 2146 | 2026-12-16T11:50:59.941Z |
-| workable:global-strategic | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| workable:hello-rache | ATS | paused | 31 | 26 | 2 | 72 | 2026-12-16T12:30:59.849Z |
-| workable:hunt-st | ATS | paused | 30 | 25 | 2 | 2216 | 2026-12-16T11:30:59.997Z |
-| workable:myoutdesk | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| workable:outsource-access | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| workable:pearltalent | ATS | paused | 30 | 26 | 2 | 7212 | 2026-12-16T11:50:59.941Z |
-| workable:pineapple-staffing | ATS | paused | 29 | 25 | 1 | 72 | 2026-12-16T12:00:59.883Z |
-| workable:rocketams | ATS | paused | 30 | 27 | 1 | 156 | 2026-12-16T12:30:59.849Z |
-| workable:staff-domain-inc | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| workable:superstaff | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
-| workable:virtualstaff365 | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-16T00:00:59.905Z |
+| ashby:amplify | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| ashby:ashby | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| ashby:camunda | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| ashby:circulareconomysystems | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| ashby:cubic3 | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| ashby:flipper | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| ashby:foundry-for-good | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| ashby:getground | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| ashby:gradient | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| ashby:luxor | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| ashby:molecule | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| ashby:multiplymii | ATS | paused | 24 | 24 | 0 | 1059 | 2026-12-17T06:30:59.870Z |
+| ashby:payscale | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| ashby:railway | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| ashby:scalemath | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| ashby:supabase | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| ashby:the-studio | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| ashby:tremendous | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| ashby:trust-wallet | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| ashby:whippy | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| authentic-jobs | RSS | paused | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| breezy:20four7va | ATS | paused | 26 | 26 | 2 | 2599 | 2026-12-17T06:30:59.870Z |
+| breezy:remote-craft | ATS | paused | 24 | 24 | 0 | 360 | 2026-12-17T06:30:59.870Z |
+| breezy:sourcefit | ATS | paused | 24 | 24 | 0 | 2551 | 2026-12-17T06:30:59.870Z |
+| breezy:time-etc | ATS | paused | 24 | 24 | 0 | 24 | 2026-12-17T06:30:59.870Z |
+| breezy:vaaphilippines-recruitment | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| breezy:value-virtual-assistants | ATS | paused | 24 | 24 | 0 | 240 | 2026-12-17T06:30:59.870Z |
+| breezy:yokly | ATS | paused | 24 | 24 | 0 | 136 | 2026-12-17T06:30:59.870Z |
+| dribbble | RSS | paused | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| greenhouse:canonical | ATS | paused | 24 | 24 | 0 | 7656 | 2026-12-17T06:30:59.870Z |
+| greenhouse:ghost | ATS | paused | 24 | 24 | 0 | 96 | 2026-12-17T06:30:59.870Z |
+| greenhouse:gitlab | ATS | paused | 24 | 24 | 0 | 5686 | 2026-12-17T06:30:59.870Z |
+| greenhouse:grafanalabs | ATS | paused | 24 | 24 | 0 | 2880 | 2026-12-17T06:30:59.870Z |
+| greenhouse:nearform | ATS | paused | 24 | 24 | 0 | 458 | 2026-12-17T06:30:59.870Z |
+| greenhouse:remotecom | ATS | paused | 24 | 24 | 0 | 0 | 2026-12-17T06:30:59.870Z |
+| hammerjack | RSS | allowed | 155 | 155 | 131 | 1534 | 2026-12-17T07:20:59.937Z |
+| jobicy-admin-support-apac | RSS | allowed | 155 | 155 | 131 | 110 | 2026-12-17T07:20:59.937Z |
+| jobicy-supporting-apac | RSS | allowed | 155 | 155 | 131 | 960 | 2026-12-17T07:20:59.937Z |
+| jobspresso | RSS | paused | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| lever:applydigital | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| lever:audinate | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| lever:beaverprocess | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| lever:brafton | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| lever:brevo | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| lever:decilegroup | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| lever:deliverect | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| lever:gushwork | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| lever:jetsupport | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| lever:lwolf | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| lever:nibiru | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| lever:outsourcedstaff | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| lever:parcelvision | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| lever:piccollage | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| lever:repurposeglobal | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| lever:snappr | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| lever:tenna | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| lever:truezerotech | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| lever:vacancies | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| lever:vaultoutsourcing | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| lever:willowinc | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| onlinejobs-ph | HTML | paused | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| problogger | RSS | paused | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| real-work-from-anywhere | RSS | allowed | 155 | 155 | 131 | 1200 | 2026-12-17T07:20:59.937Z |
+| remote-co | RSS | paused | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| remote-ok | JSON | allowed | 155 | 155 | 131 | 1087 | 2026-12-17T07:20:59.937Z |
+| remotive | RSS | allowed | 155 | 155 | 0 | 1860 | 2026-12-17T07:20:59.937Z |
+| we-work-remotely | RSS | allowed | 155 | 155 | 0 | 15500 | 2026-12-17T07:20:59.937Z |
+| workable:coconutva | ATS | paused | 26 | 22 | 2 | 740 | 2026-12-17T07:10:59.800Z |
+| workable:connectos | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| workable:crewbloom | ATS | paused | 24 | 21 | 0 | 1760 | 2026-12-17T06:30:59.870Z |
+| workable:global-strategic | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| workable:hello-rache | ATS | paused | 26 | 22 | 2 | 60 | 2026-12-17T06:40:59.917Z |
+| workable:hunt-st | ATS | paused | 26 | 20 | 2 | 1729 | 2026-12-17T07:20:59.937Z |
+| workable:myoutdesk | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| workable:outsource-access | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| workable:pearltalent | ATS | paused | 24 | 21 | 1 | 6100 | 2026-12-17T06:30:59.870Z |
+| workable:pineapple-staffing | ATS | paused | 25 | 20 | 1 | 57 | 2026-12-17T06:40:59.917Z |
+| workable:rocketams | ATS | paused | 26 | 23 | 2 | 126 | 2026-12-17T07:10:59.800Z |
+| workable:staff-domain-inc | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| workable:superstaff | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
+| workable:virtualstaff365 | ATS | needs_review | 2 | 2 | 2 | 0 | 2026-12-17T00:00:59.874Z |
 
 ## Failing Sources
 
-- **remote-ok**: 1/187 failed — [json] Failed to fetch Remote OK: HTTP 503
-- **workable:coconutva**: 5/30 failed — [ats] Failed to fetch workable feed for Coconut VA: Workable HTTP 429
-- **workable:crewbloom**: 2/29 failed — [ats] Failed to fetch workable feed for CrewBloom: Workable HTTP 429
-- **workable:hello-rache**: 5/31 failed — [ats] Failed to fetch workable feed for Hello Rache: Workable HTTP 429
-- **workable:hunt-st**: 5/30 failed — [ats] Failed to fetch workable feed for Hunt St: Workable HTTP 429
-- **workable:pearltalent**: 4/30 failed — [ats] Failed to fetch workable feed for Pearl Talent: Workable HTTP 429
-- **workable:pineapple-staffing**: 4/29 failed — [ats] Failed to fetch workable feed for Pineapple Staffing: Workable HTTP 429
-- **workable:rocketams**: 3/30 failed — [ats] Failed to fetch workable feed for RocketAMS: Workable HTTP 429
+- **workable:coconutva**: 4/26 failed — [ats] Failed to fetch workable feed for Coconut VA: Workable HTTP 429
+- **workable:crewbloom**: 3/24 failed — [ats] Failed to fetch workable feed for CrewBloom: Workable HTTP 429
+- **workable:hello-rache**: 4/26 failed — [ats] Failed to fetch workable feed for Hello Rache: Workable HTTP 429
+- **workable:hunt-st**: 6/26 failed — [ats] Failed to fetch workable feed for Hunt St: Workable HTTP 429
+- **workable:pearltalent**: 3/24 failed — [ats] Failed to fetch workable feed for Pearl Talent: Workable HTTP 429
+- **workable:pineapple-staffing**: 5/25 failed — [ats] Failed to fetch workable feed for Pineapple Staffing: Workable HTTP 429
+- **workable:rocketams**: 3/26 failed — [ats] Failed to fetch workable feed for RocketAMS: Workable HTTP 429
 
