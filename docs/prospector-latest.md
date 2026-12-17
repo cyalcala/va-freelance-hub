@@ -1,12 +1,12 @@
 # Prospector Latest
 
-Date: 2026-12-16
-Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/49855042958
+Date: 2026-12-17
+Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/49986235196
 
 | Metric | Value |
 | --- | ---: |
-| Candidates considered | 6 |
-| Auto-added this run | 2 |
+| Candidates considered | 4 |
+| Auto-added this run | 0 |
 | Backlog remaining (drains next runs) | 0 |
 | Review-only (untrusted source) | 4 |
 | Rejected for quality | 0 |
@@ -23,8 +23,7 @@ Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/49855042
 
 ## Auto-added companies
 
-- Syneos Health
-- Acera
+- (none this run)
 
 ## Durable candidate queue (SP-06, non-publishing)
 
