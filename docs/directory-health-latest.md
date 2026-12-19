@@ -1,13 +1,13 @@
 # Directory Health — Latest
 
 Date: 2026-12-19
-Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/50450382510
+Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/50489065630
 
 | Metric | Value |
 | --- | ---: |
 | Companies checked this run | 40 |
-| OK | 28 |
-| Bot-walled (alive) | 10 |
+| OK | 30 |
+| Bot-walled (alive) | 8 |
 | Unreachable (ambiguous; strikes preserved) | 1 |
 | Unreachable ratio | 3% |
 | Dead (HTTP) | 1 |
