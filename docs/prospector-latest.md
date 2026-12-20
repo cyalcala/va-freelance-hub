@@ -1,12 +1,12 @@
 # Prospector Latest
 
 Date: 2026-12-20
-Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/50583003841
+Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/50622696623
 
 | Metric | Value |
 | --- | ---: |
-| Candidates considered | 3 |
-| Auto-added this run | 0 |
+| Candidates considered | 5 |
+| Auto-added this run | 2 |
 | Backlog remaining (drains next runs) | 0 |
 | Review-only (untrusted source) | 3 |
 | Rejected for quality | 0 |
@@ -23,7 +23,8 @@ Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/50583003
 
 ## Auto-added companies
 
-- (none this run)
+- Pippin Title
+- Enveritas
 
 ## Durable candidate queue (SP-06, non-publishing)
 
