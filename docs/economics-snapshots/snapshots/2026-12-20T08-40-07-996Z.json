@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "metricVersion": "SP-02",
+  "generatedAt": "2026-12-20T08:40:07.996Z",
+  "runId": "50603003820",
+  "window": {
+    "asOf": "2026-12-20T08:39:58.668Z",
+    "cut7Unix": 1797151198,
+    "cut14Unix": 1796546398,
+    "cut30Unix": 1795163998,
+    "timezone": "UTC"
+  },
+  "status": "measured",
+  "metrics": {
+    "qualifiedActive": 2043,
+    "qualifiedNew7d": 112,
+    "qualifiedPerDay7d": 16,
+    "qualifiedNew30d": 1999,
+    "qualifiedPerDay30d": 66.63333333333334,
+    "allActive": 2043,
+    "identityCoverage": {
+      "total": 13846,
+      "withSourceId": 13846,
+      "share": 1
+    },
+    "concentration30d": {
+      "topFamily": "we-work-remotely",
+      "topShare": 0.8074037018509255,
+      "top3Share": 0.9079539769884942,
+      "topWarn": true,
+      "top3Warn": true
+    },
+    "largestUnclear7d": [
+      {
+        "sourceId": "real-work-from-anywhere",
+        "unclear": 7
+      },
+      {
+        "sourceId": "remote-ok",
+        "unclear": 3
+      },
+      {
+        "sourceId": "greenhouse:gitlab",
+        "unclear": 2
+      }
+    ]
+  },
+  "reconciliation": {
+    "ok": true,
+    "nonZeroDeltas": []
+  },
+  "limitations": [
+    "First-stored proxy: not verified remote-only first publication.",
+    "Current-active filtering has survivorship bias.",
+    "scraped_at is the storage instant; canonical first-publication history is not reconstructed.",
+    "UTC windows; the product-target Manila-day reconciliation remains a separate contract.",
+    "largestUnclear7d cohorts are investigation inputs; unclear rows are not counted as salvageable."
+  ],
+  "prior": {
+    "snapshotKey": "2026-12-19T08-25-22-747Z",
+    "generatedAt": "2026-12-19T08:25:22.747Z",
+    "qualifiedNew7d": 122,
+    "qualifiedPerDay7d": 17.428571428571427
+  }
+}
