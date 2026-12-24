@@ -1,12 +1,12 @@
 # Prospector Latest
 
-Date: 2026-12-23
-Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/51346149172
+Date: 2026-12-24
+Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/51522168355
 
 | Metric | Value |
 | --- | ---: |
-| Candidates considered | 4 |
-| Auto-added this run | 0 |
+| Candidates considered | 5 |
+| Auto-added this run | 1 |
 | Backlog remaining (drains next runs) | 0 |
 | Review-only (untrusted source) | 4 |
 | Rejected for quality | 0 |
@@ -23,7 +23,7 @@ Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/51346149
 
 ## Auto-added companies
 
-- (none this run)
+- BrowserStack
 
 ## Durable candidate queue (SP-06, non-publishing)
 
