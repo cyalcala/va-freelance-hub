@@ -1,55 +1,43 @@
 {
   "schemaVersion": 1,
   "metricVersion": "SP-02",
-  "generatedAt": "2026-09-25T08:08:32.705Z",
-  "runId": "36111278336",
+  "generatedAt": "2026-12-24T09:13:15.458Z",
+  "runId": "51553007230",
   "window": {
-    "asOf": "2026-09-25T08:08:19.610Z",
-    "cut7Unix": 1789718899,
-    "cut14Unix": 1789114099,
-    "cut30Unix": 1787731699,
+    "asOf": "2026-12-24T09:13:07.894Z",
+    "cut7Unix": 1797498787,
+    "cut14Unix": 1796893987,
+    "cut30Unix": 1795511587,
     "timezone": "UTC"
   },
   "status": "measured",
   "metrics": {
-    "qualifiedActive": 867,
-    "qualifiedNew7d": 120,
-    "qualifiedPerDay7d": 17.142857142857142,
-    "qualifiedNew30d": 460,
-    "qualifiedPerDay30d": 15.333333333333334,
-    "allActive": 1108,
+    "qualifiedActive": 1686,
+    "qualifiedNew7d": 78,
+    "qualifiedPerDay7d": 11.142857142857142,
+    "qualifiedNew30d": 1670,
+    "qualifiedPerDay30d": 55.666666666666664,
+    "allActive": 1686,
     "identityCoverage": {
-      "total": 5690,
-      "withSourceId": 5690,
+      "total": 14120,
+      "withSourceId": 14120,
       "share": 1
     },
     "concentration30d": {
       "topFamily": "we-work-remotely",
-      "topShare": 0.41906474820143885,
-      "top3Share": 0.8758992805755396,
+      "topShare": 0.7856287425149701,
+      "top3Share": 0.8964071856287426,
       "topWarn": true,
       "top3Warn": true
     },
     "largestUnclear7d": [
       {
-        "sourceId": "breezy:sourcefit",
-        "unclear": 47
-      },
-      {
-        "sourceId": "breezy:20four7va",
-        "unclear": 37
-      },
-      {
-        "sourceId": "we-work-remotely",
+        "sourceId": "real-work-from-anywhere",
         "unclear": 6
       },
       {
-        "sourceId": "breezy:yokly",
-        "unclear": 5
-      },
-      {
-        "sourceId": "real-work-from-anywhere",
-        "unclear": 4
+        "sourceId": "remote-ok",
+        "unclear": 6
       }
     ]
   },
@@ -64,5 +52,10 @@
     "UTC windows; the product-target Manila-day reconciliation remains a separate contract.",
     "largestUnclear7d cohorts are investigation inputs; unclear rows are not counted as salvageable."
   ],
-  "prior": null
+  "prior": {
+    "snapshotKey": "2026-12-23T09-00-15-470Z",
+    "generatedAt": "2026-12-23T09:00:15.470Z",
+    "qualifiedNew7d": 83,
+    "qualifiedPerDay7d": 11.857142857142858
+  }
 }
