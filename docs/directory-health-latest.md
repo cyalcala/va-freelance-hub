@@ -1,15 +1,15 @@
 # Directory Health — Latest
 
-Date: 2026-12-25
-Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/51743517258
+Date: 2026-12-26
+Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/51910457989
 
 | Metric | Value |
 | --- | ---: |
 | Companies checked this run | 40 |
-| OK | 22 |
-| Bot-walled (alive) | 9 |
-| Unreachable (ambiguous; strikes preserved) | 8 |
-| Unreachable ratio | 20% |
+| OK | 28 |
+| Bot-walled (alive) | 8 |
+| Unreachable (ambiguous; strikes preserved) | 3 |
+| Unreachable ratio | 8% |
 | Dead (HTTP) | 1 |
 | Dead (DNS) | 0 |
 | Parked / for-sale | 0 |
@@ -20,11 +20,11 @@ Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/51743517
 
 | Reason | Count |
 | --- | ---: |
-| TIMEOUT | 2 |
+| TIMEOUT | 0 |
 | DNS_FAILURE | 0 |
 | TLS_FAILURE | 0 |
 | CONNECT_FAILURE | 0 |
-| EGRESS_BLOCKED | 6 |
+| EGRESS_BLOCKED | 3 |
 | REQUEST_ERROR | 0 |
 | UNKNOWN_NETWORK | 0 |
 
