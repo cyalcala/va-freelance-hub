@@ -1,6 +1,6 @@
 # Source economics — latest (SP-02)
 
-- **As of:** 2026-12-28T10:13:38.423Z
+- **As of:** 2026-12-29T09:55:16.855Z
 - **Windows:** 7d/14d/30d net-new by `scraped_at`
 - **Reconciliation:** OK (every partition delta is zero)
 - Read-only report; regenerate with `scripts/diagnostics/source-economics.ts`.
@@ -11,35 +11,35 @@ Excludes unclear/ineligible rows. Historical publication and later deactivation 
 
 | qualified active | qualified new 7d | per day (7d) | qualified new 30d | per day (30d) |
 | ---: | ---: | ---: | ---: | ---: |
-| 1381 | 60 | 8.57 | 1343 | 44.77 |
+| 1271 | 55 | 7.86 | 1268 | 42.27 |
 
 ## Identity coverage (SP-01)
 
 | total | with source_id | null source_id | coverage | active null-id |
 | ---: | ---: | ---: | ---: | ---: |
-| 14243 | 14243 | 0 | 100.0% | 0 |
+| 14279 | 14279 | 0 | 100.0% | 0 |
 
 ## Net-new accepted supply
 
 | active | net-new 7d | net-new 14d | net-new 30d |
 | ---: | ---: | ---: | ---: |
-| 1381 | 60 | 155 | 1343 |
+| 1271 | 55 | 158 | 1268 |
 
 ## Provider-family concentration (ADR-006 §7)
 
-- **Net-new 30d:** top family `we-work-remotely` 75.4% ⚠️ >40%; top-3 87.5% ⚠️ >70%.
-- **Active:** top family `we-work-remotely` 75.9% ⚠️ >40%; top-3 87.6% ⚠️ >70%.
+- **Net-new 30d:** top family `we-work-remotely` 73.5% ⚠️ >40%; top-3 86.5% ⚠️ >70%.
+- **Active:** top family `we-work-remotely` 73.3% ⚠️ >40%; top-3 86.3% ⚠️ >70%.
 - `(unknown)` legacy rows are excluded from these shares.
 
 | provider family | active | net-new 30d | net-new 7d | source ids |
 | --- | ---: | ---: | ---: | --- |
-| we-work-remotely | 1048 | 1013 | 18 | we-work-remotely |
-| workable | 86 | 86 | 5 | workable:hunt-st, workable:coconutva, workable:pearltalent, workable:crewbloom, workable:rocketams, workable:hello-rache, workable:pineapple-staffing |
-| real-work-from-anywhere | 76 | 76 | 7 | real-work-from-anywhere |
-| remote-ok | 76 | 76 | 17 | remote-ok |
-| breezy | 53 | 50 | 4 | breezy:sourcefit, breezy:20four7va, breezy:yokly, breezy:remote-craft, breezy:time-etc, breezy:value-virtual-assistants |
-| ashby | 22 | 22 | 2 | ashby:multiplymii, ashby:amplify, ashby:ashby, ashby:camunda, ashby:circulareconomysystems, ashby:cubic3, ashby:finch, ashby:flipper, ashby:flutterflow, ashby:foundry-for-good, ashby:getground, ashby:gradient, ashby:homera-health, ashby:luxor, ashby:molecule, ashby:payscale, ashby:railway, ashby:scalemath, ashby:supabase, ashby:the-studio, ashby:tremendous, ashby:trust-wallet, ashby:whippy |
-| jobicy | 14 | 14 | 6 | jobicy-supporting-apac, jobicy-admin-support-apac |
+| we-work-remotely | 932 | 932 | 17 | we-work-remotely |
+| workable | 87 | 87 | 3 | workable:hunt-st, workable:coconutva, workable:pearltalent, workable:crewbloom, workable:rocketams, workable:hello-rache, workable:pineapple-staffing |
+| real-work-from-anywhere | 78 | 78 | 5 | real-work-from-anywhere |
+| remote-ok | 75 | 75 | 13 | remote-ok |
+| breezy | 54 | 51 | 5 | breezy:sourcefit, breezy:20four7va, breezy:yokly, breezy:remote-craft, breezy:time-etc, breezy:value-virtual-assistants |
+| ashby | 22 | 22 | 1 | ashby:multiplymii, ashby:amplify, ashby:ashby, ashby:camunda, ashby:circulareconomysystems, ashby:cubic3, ashby:finch, ashby:flipper, ashby:flutterflow, ashby:foundry-for-good, ashby:getground, ashby:gradient, ashby:homera-health, ashby:luxor, ashby:molecule, ashby:payscale, ashby:railway, ashby:scalemath, ashby:supabase, ashby:the-studio, ashby:tremendous, ashby:trust-wallet, ashby:whippy |
+| jobicy | 17 | 17 | 10 | jobicy-supporting-apac, jobicy-admin-support-apac |
 | greenhouse | 5 | 5 | 1 | greenhouse:gitlab, greenhouse:canonical, greenhouse:ghost, greenhouse:grafanalabs, greenhouse:janes, greenhouse:nearform, greenhouse:remotecom, greenhouse:solarwinds, greenhouse:trainingthestreet, greenhouse:trinityparktalent |
 | remotive | 1 | 1 | 0 | remotive |
 | authentic-jobs | 0 | 0 | 0 | authentic-jobs |
@@ -52,17 +52,17 @@ Excludes unclear/ineligible rows. Historical publication and later deactivation 
 
 | source_id | platform | active | net-new 7d | net-new 30d | inactive |
 | --- | --- | ---: | ---: | ---: | ---: |
-| we-work-remotely | WeWorkRemotely | 1048 | 18 | 1013 | 4565 |
-| real-work-from-anywhere | RealWorkFromAnywhere | 76 | 7 | 76 | 884 |
-| remote-ok | RemoteOK | 76 | 17 | 76 | 2230 |
-| workable:hunt-st | Hunt St | 54 | 3 | 54 | 350 |
+| we-work-remotely | WeWorkRemotely | 932 | 17 | 932 | 4705 |
+| real-work-from-anywhere | RealWorkFromAnywhere | 78 | 5 | 78 | 884 |
+| remote-ok | RemoteOK | 75 | 13 | 75 | 2231 |
+| workable:hunt-st | Hunt St | 54 | 1 | 54 | 350 |
 | breezy:sourcefit | Breezy/sourcefit | 28 | 2 | 25 | 346 |
-| breezy:20four7va | 20Four7VA | 24 | 2 | 24 | 356 |
-| ashby:multiplymii | Ashby/multiplymii | 22 | 2 | 22 | 102 |
+| breezy:20four7va | 20Four7VA | 25 | 3 | 25 | 356 |
+| ashby:multiplymii | Ashby/multiplymii | 22 | 1 | 22 | 102 |
+| jobicy-supporting-apac | Jobicy | 14 | 8 | 14 | 283 |
 | workable:coconutva | Coconut VA | 13 | 0 | 13 | 87 |
-| jobicy-supporting-apac | Jobicy | 11 | 4 | 11 | 280 |
-| workable:pearltalent | Pearl Talent | 11 | 2 | 11 | 119 |
-| workable:crewbloom | CrewBloom | 7 | 0 | 7 | 128 |
+| workable:pearltalent | Pearl Talent | 11 | 1 | 11 | 119 |
+| workable:crewbloom | CrewBloom | 8 | 1 | 8 | 129 |
 | greenhouse:gitlab | GitLab | 4 | 1 | 4 | 839 |
 | jobicy-admin-support-apac | Jobicy | 3 | 2 | 3 | 17 |
 | breezy:yokly | Yokly | 1 | 0 | 1 | 21 |
@@ -104,7 +104,7 @@ Excludes unclear/ineligible rows. Historical publication and later deactivation 
 | greenhouse:solarwinds | Greenhouse/solarwinds | 0 | 0 | 0 | 16 |
 | greenhouse:trainingthestreet | Greenhouse/trainingthestreet | 0 | 0 | 0 | 1 |
 | greenhouse:trinityparktalent | Greenhouse/trinityparktalent | 0 | 0 | 0 | 1 |
-| hammerjack | Hammerjack | 0 | 0 | 0 | 71 |
+| hammerjack | Hammerjack | 0 | 0 | 0 | 72 |
 | himalayas:remote-jobs | Himalayas | 0 | 0 | 0 | 2 |
 | lever:90seconds | Lever/90seconds | 0 | 0 | 0 | 1 |
 | lever:alltrails | Lever/alltrails | 0 | 0 | 0 | 1 |
@@ -140,32 +140,33 @@ Separates real (changed) fetches from unchanged 304 polls, intentional skips, fa
 
 | source_id | real fetches | unchanged | skips | failures | zero-yield | items |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| we-work-remotely | 163 | 660 | 0 | 1 | 0 | 16300 |
-| remotive | 145 | 679 | 0 | 0 | 0 | 1711 |
-| ashby:multiplymii | 129 | 0 | 0 | 0 | 0 | 5170 |
-| breezy:20four7va | 129 | 0 | 7 | 0 | 0 | 12706 |
-| breezy:remote-craft | 129 | 0 | 0 | 0 | 129 | 0 |
-| breezy:sourcefit | 129 | 0 | 0 | 0 | 0 | 13390 |
-| breezy:time-etc | 129 | 0 | 0 | 0 | 0 | 129 |
-| breezy:yokly | 129 | 0 | 0 | 0 | 129 | 0 |
-| greenhouse:canonical | 129 | 0 | 0 | 0 | 0 | 41022 |
-| greenhouse:ghost | 129 | 0 | 0 | 0 | 0 | 516 |
-| greenhouse:gitlab | 129 | 0 | 0 | 0 | 0 | 30987 |
-| greenhouse:grafanalabs | 129 | 0 | 0 | 0 | 0 | 12745 |
-| greenhouse:nearform | 129 | 0 | 0 | 0 | 0 | 2560 |
-| greenhouse:remotecom | 129 | 0 | 0 | 0 | 129 | 0 |
-| breezy:value-virtual-assistants | 128 | 0 | 0 | 1 | 0 | 1280 |
-| workable:coconutva | 93 | 0 | 6 | 33 | 0 | 2925 |
-| workable:hunt-st | 90 | 0 | 5 | 34 | 0 | 7889 |
-| workable:crewbloom | 88 | 0 | 3 | 38 | 0 | 9680 |
-| workable:hello-rache | 86 | 0 | 5 | 40 | 0 | 258 |
-| workable:pearltalent | 82 | 0 | 4 | 42 | 0 | 21451 |
-| workable:pineapple-staffing | 81 | 0 | 7 | 44 | 0 | 243 |
-| workable:rocketams | 78 | 0 | 5 | 47 | 0 | 390 |
-| remote-ok | 77 | 51 | 695 | 1 | 0 | 3603 |
-| jobicy-supporting-apac | 27 | 101 | 696 | 0 | 0 | 1080 |
-| real-work-from-anywhere | 10 | 119 | 695 | 0 | 0 | 500 |
-| jobicy-admin-support-apac | 3 | 125 | 696 | 0 | 0 | 12 |
+| we-work-remotely | 147 | 666 | 0 | 1 | 0 | 14700 |
+| remotive | 144 | 670 | 0 | 0 | 0 | 1638 |
+| ashby:multiplymii | 128 | 0 | 0 | 0 | 0 | 5043 |
+| breezy:20four7va | 128 | 0 | 7 | 0 | 0 | 12455 |
+| breezy:remote-craft | 128 | 0 | 0 | 0 | 128 | 0 |
+| breezy:sourcefit | 128 | 0 | 0 | 0 | 0 | 13267 |
+| breezy:time-etc | 128 | 0 | 0 | 0 | 0 | 128 |
+| breezy:yokly | 128 | 0 | 0 | 0 | 128 | 0 |
+| greenhouse:canonical | 128 | 0 | 0 | 0 | 0 | 40704 |
+| greenhouse:ghost | 128 | 0 | 0 | 0 | 0 | 512 |
+| greenhouse:gitlab | 128 | 0 | 0 | 0 | 0 | 31009 |
+| greenhouse:grafanalabs | 128 | 0 | 0 | 0 | 0 | 12453 |
+| greenhouse:nearform | 128 | 0 | 0 | 0 | 0 | 2559 |
+| greenhouse:remotecom | 128 | 0 | 0 | 0 | 128 | 0 |
+| breezy:value-virtual-assistants | 127 | 0 | 0 | 1 | 0 | 1270 |
+| workable:coconutva | 95 | 0 | 6 | 30 | 0 | 2969 |
+| workable:hello-rache | 92 | 0 | 6 | 32 | 0 | 276 |
+| workable:hunt-st | 91 | 0 | 4 | 32 | 0 | 7981 |
+| workable:crewbloom | 86 | 0 | 2 | 39 | 0 | 9488 |
+| workable:pearltalent | 86 | 0 | 4 | 37 | 0 | 21936 |
+| workable:pineapple-staffing | 85 | 0 | 7 | 38 | 0 | 255 |
+| workable:rocketams | 83 | 0 | 6 | 40 | 0 | 415 |
+| remote-ok | 72 | 55 | 686 | 1 | 0 | 3318 |
+| jobicy-supporting-apac | 28 | 99 | 687 | 0 | 0 | 1120 |
+| real-work-from-anywhere | 9 | 119 | 686 | 0 | 0 | 450 |
+| jobicy-admin-support-apac | 3 | 123 | 688 | 0 | 0 | 12 |
+| hammerjack | 2 | 126 | 686 | 0 | 0 | 129 |
 | ashby:amplify | 0 | 0 | 7 | 0 | 0 | 0 |
 | ashby:ashby | 0 | 0 | 7 | 0 | 0 | 0 |
 | ashby:camunda | 0 | 0 | 7 | 0 | 0 | 0 |
@@ -188,7 +189,6 @@ Separates real (changed) fetches from unchanged 304 polls, intentional skips, fa
 | authentic-jobs | 0 | 0 | 7 | 0 | 0 | 0 |
 | breezy:vaaphilippines-recruitment | 0 | 0 | 7 | 0 | 0 | 0 |
 | dribbble | 0 | 0 | 7 | 0 | 0 | 0 |
-| hammerjack | 0 | 129 | 695 | 0 | 0 | 0 |
 | jobspresso | 0 | 0 | 7 | 0 | 0 | 0 |
 | lever:applydigital | 0 | 0 | 7 | 0 | 0 | 0 |
 | lever:audinate | 0 | 0 | 7 | 0 | 0 | 0 |
@@ -228,19 +228,20 @@ Breakdown of stored opportunities by Philippines eligibility verdict.
 
 | source_id | eligible | unclear | ineligible | policy_rejected | total | qualified_rate |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| we-work-remotely | 19 | 0 | 134 | 134 | 153 | 12.4% |
-| remote-ok | 17 | 3 | 110 | 113 | 130 | 13.1% |
-| greenhouse:gitlab | 1 | 0 | 32 | 32 | 33 | 3.0% |
-| jobicy-supporting-apac | 4 | 0 | 17 | 17 | 21 | 19.0% |
-| real-work-from-anywhere | 7 | 1 | 1 | 2 | 9 | 77.8% |
-| workable:hunt-st | 3 | 0 | 0 | 0 | 3 | 100.0% |
-| workable:pearltalent | 2 | 0 | 1 | 1 | 3 | 66.7% |
-| ashby:multiplymii | 2 | 0 | 0 | 0 | 2 | 100.0% |
-| breezy:20four7va | 2 | 0 | 0 | 0 | 2 | 100.0% |
+| we-work-remotely | 19 | 0 | 105 | 105 | 124 | 15.3% |
+| remote-ok | 13 | 2 | 96 | 98 | 111 | 11.7% |
+| jobicy-supporting-apac | 8 | 0 | 19 | 19 | 27 | 29.6% |
+| greenhouse:gitlab | 1 | 0 | 24 | 24 | 25 | 4.0% |
+| real-work-from-anywhere | 5 | 1 | 1 | 2 | 7 | 71.4% |
+| breezy:20four7va | 3 | 0 | 0 | 0 | 3 | 100.0% |
 | breezy:sourcefit | 2 | 0 | 0 | 0 | 2 | 100.0% |
 | jobicy-admin-support-apac | 2 | 0 | 0 | 0 | 2 | 100.0% |
-| greenhouse:grafanalabs | 0 | 0 | 1 | 1 | 1 | 0.0% |
+| workable:crewbloom | 1 | 0 | 1 | 1 | 2 | 50.0% |
+| workable:pearltalent | 1 | 0 | 1 | 1 | 2 | 50.0% |
+| ashby:multiplymii | 1 | 0 | 0 | 0 | 1 | 100.0% |
 | greenhouse:nearform | 0 | 0 | 1 | 1 | 1 | 0.0% |
+| hammerjack | 1 | 0 | 0 | 0 | 1 | 100.0% |
+| workable:hunt-st | 1 | 0 | 0 | 0 | 1 | 100.0% |
 
 ## Yield efficiency (last 7 days)
 
@@ -249,32 +250,33 @@ UNKNOWN means a count is missing/invalid or its denominator is zero. Fetch and s
 
 | source_id | real fetches | items seen | eligible stored | yield / fetch | yield / 100 items |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| we-work-remotely | 163 | 16300 | 19 | 0.12 | 0.12 |
-| remotive | 145 | 1711 | UNKNOWN | UNKNOWN | UNKNOWN |
-| ashby:multiplymii | 129 | 5170 | 2 | 0.02 | 0.04 |
-| breezy:20four7va | 129 | 12706 | 2 | 0.02 | 0.02 |
-| breezy:remote-craft | 129 | 0 | UNKNOWN | UNKNOWN | UNKNOWN |
-| breezy:sourcefit | 129 | 13390 | 2 | 0.02 | 0.01 |
-| breezy:time-etc | 129 | 129 | UNKNOWN | UNKNOWN | UNKNOWN |
-| breezy:yokly | 129 | 0 | UNKNOWN | UNKNOWN | UNKNOWN |
-| greenhouse:canonical | 129 | 41022 | UNKNOWN | UNKNOWN | UNKNOWN |
-| greenhouse:ghost | 129 | 516 | UNKNOWN | UNKNOWN | UNKNOWN |
-| greenhouse:gitlab | 129 | 30987 | 1 | 0.01 | 0.00 |
-| greenhouse:grafanalabs | 129 | 12745 | 0 | 0.00 | 0.00 |
-| greenhouse:nearform | 129 | 2560 | 0 | 0.00 | 0.00 |
-| greenhouse:remotecom | 129 | 0 | UNKNOWN | UNKNOWN | UNKNOWN |
-| breezy:value-virtual-assistants | 128 | 1280 | UNKNOWN | UNKNOWN | UNKNOWN |
-| workable:coconutva | 93 | 2925 | UNKNOWN | UNKNOWN | UNKNOWN |
-| workable:hunt-st | 90 | 7889 | 3 | 0.03 | 0.04 |
-| workable:crewbloom | 88 | 9680 | UNKNOWN | UNKNOWN | UNKNOWN |
-| workable:hello-rache | 86 | 258 | UNKNOWN | UNKNOWN | UNKNOWN |
-| workable:pearltalent | 82 | 21451 | 2 | 0.02 | 0.01 |
-| workable:pineapple-staffing | 81 | 243 | UNKNOWN | UNKNOWN | UNKNOWN |
-| workable:rocketams | 78 | 390 | UNKNOWN | UNKNOWN | UNKNOWN |
-| remote-ok | 77 | 3603 | 17 | 0.22 | 0.47 |
-| jobicy-supporting-apac | 27 | 1080 | 4 | 0.15 | 0.37 |
-| real-work-from-anywhere | 10 | 500 | 7 | 0.70 | 1.40 |
+| we-work-remotely | 147 | 14700 | 19 | 0.13 | 0.13 |
+| remotive | 144 | 1638 | UNKNOWN | UNKNOWN | UNKNOWN |
+| ashby:multiplymii | 128 | 5043 | 1 | 0.01 | 0.02 |
+| breezy:20four7va | 128 | 12455 | 3 | 0.02 | 0.02 |
+| breezy:remote-craft | 128 | 0 | UNKNOWN | UNKNOWN | UNKNOWN |
+| breezy:sourcefit | 128 | 13267 | 2 | 0.02 | 0.02 |
+| breezy:time-etc | 128 | 128 | UNKNOWN | UNKNOWN | UNKNOWN |
+| breezy:yokly | 128 | 0 | UNKNOWN | UNKNOWN | UNKNOWN |
+| greenhouse:canonical | 128 | 40704 | UNKNOWN | UNKNOWN | UNKNOWN |
+| greenhouse:ghost | 128 | 512 | UNKNOWN | UNKNOWN | UNKNOWN |
+| greenhouse:gitlab | 128 | 31009 | 1 | 0.01 | 0.00 |
+| greenhouse:grafanalabs | 128 | 12453 | UNKNOWN | UNKNOWN | UNKNOWN |
+| greenhouse:nearform | 128 | 2559 | 0 | 0.00 | 0.00 |
+| greenhouse:remotecom | 128 | 0 | UNKNOWN | UNKNOWN | UNKNOWN |
+| breezy:value-virtual-assistants | 127 | 1270 | UNKNOWN | UNKNOWN | UNKNOWN |
+| workable:coconutva | 95 | 2969 | UNKNOWN | UNKNOWN | UNKNOWN |
+| workable:hello-rache | 92 | 276 | UNKNOWN | UNKNOWN | UNKNOWN |
+| workable:hunt-st | 91 | 7981 | 1 | 0.01 | 0.01 |
+| workable:crewbloom | 86 | 9488 | 1 | 0.01 | 0.01 |
+| workable:pearltalent | 86 | 21936 | 1 | 0.01 | 0.00 |
+| workable:pineapple-staffing | 85 | 255 | UNKNOWN | UNKNOWN | UNKNOWN |
+| workable:rocketams | 83 | 415 | UNKNOWN | UNKNOWN | UNKNOWN |
+| remote-ok | 72 | 3318 | 13 | 0.18 | 0.39 |
+| jobicy-supporting-apac | 28 | 1120 | 8 | 0.29 | 0.71 |
+| real-work-from-anywhere | 9 | 450 | 5 | 0.56 | 1.11 |
 | jobicy-admin-support-apac | 3 | 12 | 2 | 0.67 | 16.67 |
+| hammerjack | 2 | 129 | 1 | 0.50 | 0.78 |
 | ashby:amplify | 0 | 0 | UNKNOWN | UNKNOWN | UNKNOWN |
 | ashby:ashby | 0 | 0 | UNKNOWN | UNKNOWN | UNKNOWN |
 | ashby:camunda | 0 | 0 | UNKNOWN | UNKNOWN | UNKNOWN |
@@ -297,7 +299,6 @@ UNKNOWN means a count is missing/invalid or its denominator is zero. Fetch and s
 | authentic-jobs | 0 | 0 | UNKNOWN | UNKNOWN | UNKNOWN |
 | breezy:vaaphilippines-recruitment | 0 | 0 | UNKNOWN | UNKNOWN | UNKNOWN |
 | dribbble | 0 | 0 | UNKNOWN | UNKNOWN | UNKNOWN |
-| hammerjack | 0 | 0 | UNKNOWN | UNKNOWN | UNKNOWN |
 | jobspresso | 0 | 0 | UNKNOWN | UNKNOWN | UNKNOWN |
 | lever:applydigital | 0 | 0 | UNKNOWN | UNKNOWN | UNKNOWN |
 | lever:audinate | 0 | 0 | UNKNOWN | UNKNOWN | UNKNOWN |
