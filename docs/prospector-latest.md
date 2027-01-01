@@ -1,14 +1,14 @@
 # Prospector Latest
 
-Date: 2026-12-31
-Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/52981401496
+Date: 2027-01-01
+Workflow run: https://github.com/cyalcala/va-freelance-hub/actions/runs/53102377911
 
 | Metric | Value |
 | --- | ---: |
-| Candidates considered | 4 |
+| Candidates considered | 2 |
 | Auto-added this run | 0 |
 | Backlog remaining (drains next runs) | 0 |
-| Review-only (untrusted source) | 4 |
+| Review-only (untrusted source) | 2 |
 | Rejected for quality | 0 |
 | ATS proposals filed | 0 |
 | Mass-add guard tripped | false |
