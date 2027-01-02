@@ -1,50 +1,42 @@
 {
   "schemaVersion": 1,
   "metricVersion": "SP-02",
-  "generatedAt": "2026-10-04T08:43:29.870Z",
-  "runId": "37189819047",
+  "generatedAt": "2027-01-02T09:30:41.244Z",
+  "runId": "53278650279",
   "window": {
-    "asOf": "2026-10-04T08:43:19.245Z",
-    "cut7Unix": 1790498599,
-    "cut14Unix": 1789893799,
-    "cut30Unix": 1788511399,
+    "asOf": "2027-01-02T09:30:33.624Z",
+    "cut7Unix": 1798277433,
+    "cut14Unix": 1797672633,
+    "cut30Unix": 1796290233,
     "timezone": "UTC"
   },
   "status": "measured",
   "metrics": {
-    "qualifiedActive": 1397,
-    "qualifiedNew7d": 232,
-    "qualifiedPerDay7d": 33.142857142857146,
-    "qualifiedNew30d": 1107,
-    "qualifiedPerDay30d": 36.9,
-    "allActive": 1397,
+    "qualifiedActive": 950,
+    "qualifiedNew7d": 56,
+    "qualifiedPerDay7d": 8,
+    "qualifiedNew30d": 905,
+    "qualifiedPerDay30d": 30.166666666666668,
+    "allActive": 950,
     "identityCoverage": {
-      "total": 6667,
-      "withSourceId": 6667,
+      "total": 14400,
+      "withSourceId": 14400,
       "share": 1
     },
     "concentration30d": {
       "topFamily": "we-work-remotely",
-      "topShare": 0.2646793134598013,
-      "top3Share": 0.6377597109304426,
-      "topWarn": false,
-      "top3Warn": false
+      "topShare": 0.6795580110497238,
+      "top3Share": 0.8353591160220994,
+      "topWarn": true,
+      "top3Warn": true
     },
     "largestUnclear7d": [
       {
         "sourceId": "real-work-from-anywhere",
-        "unclear": 2
-      },
-      {
-        "sourceId": "greenhouse:gitlab",
         "unclear": 1
       },
       {
         "sourceId": "remote-ok",
-        "unclear": 1
-      },
-      {
-        "sourceId": "we-work-remotely",
         "unclear": 1
       }
     ]
@@ -61,9 +53,9 @@
     "largestUnclear7d cohorts are investigation inputs; unclear rows are not counted as salvageable."
   ],
   "prior": {
-    "snapshotKey": "2026-10-03T08-31-25-366Z",
-    "generatedAt": "2026-10-03T08:31:25.366Z",
-    "qualifiedNew7d": 629,
-    "qualifiedPerDay7d": 89.85714285714286
+    "snapshotKey": "2027-01-01T10-06-12-829Z",
+    "generatedAt": "2027-01-01T10:06:12.829Z",
+    "qualifiedNew7d": 59,
+    "qualifiedPerDay7d": 8.428571428571429
   }
 }
